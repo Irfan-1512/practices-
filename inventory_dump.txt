@@ -1,0 +1,434 @@
+﻿=== C:\Users\SHAIK\Documents\zombie\js\world\buildings\academicBlocks.js ===
+
+js\world\buildings\academicBlocks.js:2:window.createAcademicBlocks = function (scene, options = {}) {
+js\world\buildings\academicBlocks.js:49:    mesh.position.set(x, y + h / 2, z);
+js\world\buildings\academicBlocks.js:54:    return mesh;
+js\world\buildings\academicBlocks.js:71:  function createBuilding(index, x, z) {
+js\world\buildings\academicBlocks.js:84:      mesh.position.set(bx, by + h / 2, bz);
+js\world\buildings\academicBlocks.js:89:      return mesh;
+js\world\buildings\academicBlocks.js:202:    building.position.set(x, 0, z);
+js\world\buildings\academicBlocks.js:216:  function createBridge(x1, x2, z, name) {
+js\world\buildings\academicBlocks.js:241:      wall.position.set(0, 6.45, side * 1.95);
+js\world\buildings\academicBlocks.js:250:      rail.position.set(0, 7.55, side * 1.95);
+js\world\buildings\academicBlocks.js:288:    planter.position.set(x, 0.4, 19);
+js\world\buildings\academicBlocks.js:296:    plant.position.set(x, 1.3, 19);
+js\world\buildings\academicBlocks.js:314:    trunk.position.set(x, 1.1 * scale, z);
+js\world\buildings\academicBlocks.js:324:    crown.position.set(x, 3 * scale, z);
+js\world\buildings\academicBlocks.js:336:  group.position.set(
+js\world\buildings\academicBlocks.js:342:  scene.add(group);
+js\world\buildings\academicBlocks.js:344:  return {
+js\world\buildings\academicBlocks.js:348:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\buildings\adminBlock.js ===
+js\world\buildings\adminBlock.js:2:window.createAdminBlock = function (scene, options = {}) {
+js\world\buildings\adminBlock.js:46:    mesh.position.set(x, y + h / 2, z);
+js\world\buildings\adminBlock.js:51:    return mesh;
+js\world\buildings\adminBlock.js:256:    bush.position.set(x, 0.65 * scale, z);
+js\world\buildings\adminBlock.js:272:    trunk.position.set(x, 1.25 * scale, z);
+js\world\buildings\adminBlock.js:282:    crown.position.set(x, 3.4 * scale, z);
+js\world\buildings\adminBlock.js:298:  group.position.set(
+js\world\buildings\adminBlock.js:304:  scene.add(group);
+js\world\buildings\adminBlock.js:306:  return {
+js\world\buildings\adminBlock.js:310:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\buildings\cafeteria.js ===
+js\world\buildings\cafeteria.js:3:window.createCafeteria = function (scene, options = {}) {
+js\world\buildings\cafeteria.js:55:    mesh.position.set(x, y + h / 2, z);
+js\world\buildings\cafeteria.js:60:    return mesh;
+js\world\buildings\cafeteria.js:166:    planter.position.set(
+js\world\buildings\cafeteria.js:179:    plant.position.set(
+js\world\buildings\cafeteria.js:344:    trunk.position.set(x, 1.1 * scale, z);
+js\world\buildings\cafeteria.js:354:    crown.position.set(x, 3 * scale, z);
+js\world\buildings\cafeteria.js:366:  group.position.set(
+js\world\buildings\cafeteria.js:372:  scene.add(group);
+js\world\buildings\cafeteria.js:374:  return {
+js\world\buildings\cafeteria.js:378:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\buildings\hostels.js ===
+js\world\buildings\hostels.js:3:window.createHostels = function (scene, options = {}) {
+js\world\buildings\hostels.js:50:    mesh.position.set(x, y + h / 2, z);
+js\world\buildings\hostels.js:55:    return mesh;
+js\world\buildings\hostels.js:64:  function createWing(name, centerX) {
+js\world\buildings\hostels.js:304:    trunk.position.set(x, scale, z);
+js\world\buildings\hostels.js:316:    crown.position.set(x, 2.6 * scale, z);
+js\world\buildings\hostels.js:330:  group.position.set(
+js\world\buildings\hostels.js:336:  scene.add(group);
+js\world\buildings\hostels.js:338:  return {
+js\world\buildings\hostels.js:342:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\buildings\indoorSportsArena.js ===
+js\world\buildings\indoorSportsArena.js:2:window.createIndoorSportsArena = function (scene, options 
+= {}) {
+js\world\buildings\indoorSportsArena.js:53:    mesh.position.set(x, y, z);
+js\world\buildings\indoorSportsArena.js:58:    return mesh;
+js\world\buildings\indoorSportsArena.js:65:  function createCurvedRoof(width, length, height, 
+segments = 32) {
+js\world\buildings\indoorSportsArena.js:94:    return geometry;
+js\world\buildings\indoorSportsArena.js:101:  function createSportsHall(name, x, z, width, length) {
+js\world\buildings\indoorSportsArena.js:122:    roof.position.set(
+js\world\buildings\indoorSportsArena.js:137:    entrance.position.set(
+js\world\buildings\indoorSportsArena.js:151:    frame.position.set(
+js\world\buildings\indoorSportsArena.js:166:      strip.position.set(
+js\world\buildings\indoorSportsArena.js:175:    hall.position.set(x, 1.3, z);
+js\world\buildings\indoorSportsArena.js:256:    step.position.set(
+js\world\buildings\indoorSportsArena.js:304:  group.position.set(
+js\world\buildings\indoorSportsArena.js:310:  group.rotation.y = options.rotation ?? 0;
+js\world\buildings\indoorSportsArena.js:312:  scene.add(group);
+js\world\buildings\indoorSportsArena.js:314:  return {
+js\world\buildings\indoorSportsArena.js:318:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\buildings\laboratory.js ===
+js\world\buildings\laboratory.js:2:window.createLaboratory = function (scene, options = {}) {
+js\world\buildings\laboratory.js:54:    mesh.position.set(x, y + h / 2, z);
+js\world\buildings\laboratory.js:59:    return mesh;
+js\world\buildings\laboratory.js:233:    trunk.position.set(x, 1.15 * scale, z);
+js\world\buildings\laboratory.js:243:    crown.position.set(x, 3.1 * scale, z);
+js\world\buildings\laboratory.js:256:    bush.position.set(x, 0.55 * scale, z);
+js\world\buildings\laboratory.js:280:  group.position.set(
+js\world\buildings\laboratory.js:286:  scene.add(group);
+js\world\buildings\laboratory.js:288:  return {
+js\world\buildings\laboratory.js:292:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\buildings\landmark.js ===
+js\world\buildings\landmark.js:2:window.createLandmark = function (scene, options = {}) {
+js\world\buildings\landmark.js:59:    mesh.position.set(x, y, z);
+js\world\buildings\landmark.js:64:    return mesh;
+js\world\buildings\landmark.js:276:    step.position.set(
+js\world\buildings\landmark.js:349:    tree.position.set(x, baseY, z);
+js\world\buildings\landmark.js:362:  group.position.set(
+js\world\buildings\landmark.js:368:  group.rotation.y = options.rotation ?? 0;
+js\world\buildings\landmark.js:370:  scene.add(group);
+js\world\buildings\landmark.js:372:  return {
+js\world\buildings\landmark.js:376:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\buildings\library.js ===
+js\world\buildings\library.js:2:window.createCampusLibrary = function (scene, options = {}) {
+js\world\buildings\library.js:50:    mesh.position.set(x, y + h / 2, z);
+js\world\buildings\library.js:55:    return mesh;
+js\world\buildings\library.js:255:  roof.rotation.x = -Math.PI / 2;
+js\world\buildings\library.js:343:    trunk.position.set(x, 1.15 * scale, z);
+js\world\buildings\library.js:353:    crown.position.set(x, 3.2 * scale, z);
+js\world\buildings\library.js:364:  group.position.set(
+js\world\buildings\library.js:370:  scene.add(group);
+js\world\buildings\library.js:372:  return {
+js\world\buildings\library.js:376:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\buildings\mainGate.js ===
+js\world\buildings\mainGate.js:2:window.createMainGate = function (scene, options = {}) {
+js\world\buildings\mainGate.js:76:    mesh.position.set(x, y + h / 2, z);
+js\world\buildings\mainGate.js:81:    return mesh;
+js\world\buildings\mainGate.js:100:    mesh.position.set(x, y + height / 2, z);
+js\world\buildings\mainGate.js:104:    return mesh;
+js\world\buildings\mainGate.js:242:  function createSecurityCabin(name, x) {
+js\world\buildings\mainGate.js:294:    cabin.position.set(x, 0, -1);
+js\world\buildings\mainGate.js:310:    mesh.position.set(x, y + h / 2, z);
+js\world\buildings\mainGate.js:341:    arm.rotation.z = 0;
+js\world\buildings\mainGate.js:479:    tree.position.set(x, 0, z);
+js\world\buildings\mainGate.js:493:    bush.position.set(
+js\world\buildings\mainGate.js:547:  group.position.set(
+js\world\buildings\mainGate.js:553:  group.rotation.y = options.rotation ?? 0;
+js\world\buildings\mainGate.js:555:  scene.add(group);
+js\world\buildings\mainGate.js:558:  // RETURN API
+js\world\buildings\mainGate.js:561:  return {
+js\world\buildings\mainGate.js:565:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\buildings\ringBuilding.js ===
+js\world\buildings\ringBuilding.js:2:window.createRingBuilding = function (scene, options = {}) {
+js\world\buildings\ringBuilding.js:64:  function createRingGeometry(
+js\world\buildings\ringBuilding.js:102:    return geometry;
+js\world\buildings\ringBuilding.js:120:  // Extrusion extends downward after rotation.
+js\world\buildings\ringBuilding.js:143:  // Extrusion starts at its top after rotation.
+js\world\buildings\ringBuilding.js:203:  roofEdge.rotation.x = Math.PI / 2;
+js\world\buildings\ringBuilding.js:254:  entrance.position.set(
+js\world\buildings\ringBuilding.js:270:  canopy.position.set(
+js\world\buildings\ringBuilding.js:295:    step.position.set(
+js\world\buildings\ringBuilding.js:317:  courtyard.rotation.x = -Math.PI / 2;
+js\world\buildings\ringBuilding.js:337:  courtyardPath.rotation.x = -Math.PI / 2;
+js\world\buildings\ringBuilding.js:375:    tree.position.set(x, baseY, z);
+js\world\buildings\ringBuilding.js:404:    column.position.set(
+js\world\buildings\ringBuilding.js:424:  group.position.set(
+js\world\buildings\ringBuilding.js:430:  group.rotation.y = options.rotation ?? 0;
+js\world\buildings\ringBuilding.js:432:  scene.add(group);
+js\world\buildings\ringBuilding.js:435:  // RETURN API
+js\world\buildings\ringBuilding.js:438:  return {
+js\world\buildings\ringBuilding.js:442:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\buildings\teardropBuilding.js ===
+js\world\buildings\teardropBuilding.js:2:window.createTeardropBuilding = function (scene, options = 
+{}) {
+js\world\buildings\teardropBuilding.js:73:  function createTeardropShape(scale = 1) {
+js\world\buildings\teardropBuilding.js:96:    return shape;
+js\world\buildings\teardropBuilding.js:103:  function createCourtyardPath() {
+js\world\buildings\teardropBuilding.js:115:    return path;
+js\world\buildings\teardropBuilding.js:135:  // after rotation.
+js\world\buildings\teardropBuilding.js:182:    return curve.getPoints(128);
+js\world\buildings\teardropBuilding.js:209:      panel.position.set(
+js\world\buildings\teardropBuilding.js:215:      panel.rotation.y = -angle;
+js\world\buildings\teardropBuilding.js:232:      return new THREE.Vector3(
+js\world\buildings\teardropBuilding.js:279:        return shape;
+js\world\buildings\teardropBuilding.js:287:  courtyard.rotation.x = -Math.PI / 2;
+js\world\buildings\teardropBuilding.js:302:  path.rotation.x = -Math.PI / 2;
+js\world\buildings\teardropBuilding.js:303:  path.position.set(
+js\world\buildings\teardropBuilding.js:343:    tree.position.set(
+js\world\buildings\teardropBuilding.js:367:    platform.position.set(
+js\world\buildings\teardropBuilding.js:381:    canopy.position.set(
+js\world\buildings\teardropBuilding.js:400:      column.position.set(
+js\world\buildings\teardropBuilding.js:420:      step.position.set(
+js\world\buildings\teardropBuilding.js:447:  rooftopBlock.position.set(
+js\world\buildings\teardropBuilding.js:459:  group.position.set(
+js\world\buildings\teardropBuilding.js:465:  group.rotation.y = options.rotation ?? 0;
+js\world\buildings\teardropBuilding.js:467:  scene.add(group);
+js\world\buildings\teardropBuilding.js:470:  // RETURN API
+js\world\buildings\teardropBuilding.js:473:  return {
+js\world\buildings\teardropBuilding.js:477:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\buildings\westernCourtyardBuildings.js ===
+js\world\buildings\westernCourtyardBuildings.js:2:window.createWesternCourtyardBuildings = function 
+(scene, options = {}) {
+js\world\buildings\westernCourtyardBuildings.js:76:    mesh.position.set(x, y + h / 2, z);
+js\world\buildings\westernCourtyardBuildings.js:81:    return mesh;
+js\world\buildings\westernCourtyardBuildings.js:116:    tree.position.set(x, 0.1, z);
+js\world\buildings\westernCourtyardBuildings.js:124:  function createCourtyardBuilding(config) {
+js\world\buildings\westernCourtyardBuildings.js:283:    garden.rotation.x = -Math.PI / 2;
+js\world\buildings\westernCourtyardBuildings.js:324:    entrance.position.set(
+js\world\buildings\westernCourtyardBuildings.js:360:        window.position.set(
+js\world\buildings\westernCourtyardBuildings.js:381:      window.position.set(
+js\world\buildings\westernCourtyardBuildings.js:417:    building.position.set(x, 1.3, z);
+js\world\buildings\westernCourtyardBuildings.js:481:    walkway.position.set(
+js\world\buildings\westernCourtyardBuildings.js:503:  group.position.set(
+js\world\buildings\westernCourtyardBuildings.js:509:  group.rotation.y = options.rotation ?? 0;
+js\world\buildings\westernCourtyardBuildings.js:511:  scene.add(group);
+js\world\buildings\westernCourtyardBuildings.js:514:  // RETURN API
+js\world\buildings\westernCourtyardBuildings.js:517:  return {
+js\world\buildings\westernCourtyardBuildings.js:521:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\environment\boundary.js ===
+js\world\environment\boundary.js:3:window.createCampusBoundary = function (scene, options = {}) {
+js\world\environment\boundary.js:46:    mesh.position.set(x, y + h / 2, z);
+js\world\environment\boundary.js:51:    return mesh;
+js\world\environment\boundary.js:214:  function createSecurityCabin(x, z) {
+js\world\environment\boundary.js:242:  function createMaintenanceGate(x, z) {
+js\world\environment\boundary.js:284:    camera.position.set(x, 3.5, z + direction * 0.4);
+js\world\environment\boundary.js:285:    camera.rotation.y = direction === 1 ? 0 : Math.PI;
+js\world\environment\boundary.js:302:    pole.position.set(x, 2.5, z);
+js\world\environment\boundary.js:310:    light.position.set(x, 5.1, z);
+js\world\environment\boundary.js:323:  group.position.set(
+js\world\environment\boundary.js:329:  scene.add(group);
+js\world\environment\boundary.js:331:  return {
+js\world\environment\boundary.js:335:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\environment\lighting.js ===
+js\world\environment\lighting.js:3:window.createCampusLighting = function (scene, options = {}) {
+js\world\environment\lighting.js:38:    mesh.position.set(x, y + h / 2, z);
+js\world\environment\lighting.js:40:    return mesh;
+js\world\environment\lighting.js:51:    pole.position.set(x, height / 2, z);
+js\world\environment\lighting.js:66:    lamp.position.set(x + 1.4, height - 0.9, z);
+js\world\environment\lighting.js:92:    base.position.set(x, 0.55, z);
+js\world\environment\lighting.js:100:    top.position.set(x, 1.15, z);
+js\world\environment\lighting.js:104:    light.position.set(x, 1.4, z);
+js\world\environment\lighting.js:131:        light.position.set(
+js\world\environment\lighting.js:157:    bollard.position.set(x, 0.5, z);
+js\world\environment\lighting.js:165:    lamp.position.set(x, 1.1, z);
+js\world\environment\lighting.js:175:    light.position.set(x, 1.3, z);
+js\world\environment\lighting.js:198:    light.position.set(x, 7, z);
+js\world\environment\lighting.js:233:  group.position.set(
+js\world\environment\lighting.js:239:  scene.add(group);
+js\world\environment\lighting.js:241:  return {
+js\world\environment\lighting.js:245:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\environment\roads.js ===
+js\world\environment\roads.js:3:window.createCampusRoads = function (scene, options = {}) {
+js\world\environment\roads.js:51:    mesh.position.set(x, y + h / 2, z);
+js\world\environment\roads.js:55:    return mesh;
+js\world\environment\roads.js:125:    road.rotation.y = rotation;
+js\world\environment\roads.js:126:    return road;
+js\world\environment\roads.js:145:    path.rotation.y = rotation;
+js\world\environment\roads.js:237:    shrub.position.set(0, 1, z);
+js\world\environment\roads.js:249:    pole.position.set(x, 3.5, z);
+js\world\environment\roads.js:264:    light.position.set(x + 1.4, 6.6, z);
+js\world\environment\roads.js:286:    post.position.set(x, 1.5, z);
+js\world\environment\roads.js:296:    board.rotation.y = rotation;
+js\world\environment\roads.js:322:  group.position.set(
+js\world\environment\roads.js:328:  scene.add(group);
+js\world\environment\roads.js:330:  return {
+js\world\environment\roads.js:334:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\environment\terrain.js ===
+js\world\environment\terrain.js:2:window.createCampusTerrain = function (scene) {
+js\world\environment\terrain.js:3:  const THREE = window.THREE;
+js\world\environment\terrain.js:14:    return height * Math.exp(
+js\world\environment\terrain.js:19:  function getHeightAt(x, z) {
+js\world\environment\terrain.js:20:    return 2 * (
+js\world\environment\terrain.js:32:    positions.setY(i, getHeightAt(x, z));
+js\world\environment\terrain.js:49:  scene.add(ground);
+js\world\environment\terrain.js:51:  return {
+js\world\environment\terrain.js:53:    getHeightAt,
+=== C:\Users\SHAIK\Documents\zombie\js\world\locations\botanicalGarden.js ===
+js\world\locations\botanicalGarden.js:3:window.createBotanicalGarden = function (scene, options = 
+{}) {
+js\world\locations\botanicalGarden.js:31:    mesh.position.set(x, y + h / 2, z);
+js\world\locations\botanicalGarden.js:36:    return mesh;
+js\world\locations\botanicalGarden.js:50:    trunk.position.set(x, 1.25 * scale, z);
+js\world\locations\botanicalGarden.js:58:    crown.position.set(x, 3.2 * scale, z);
+js\world\locations\botanicalGarden.js:124:      plant.position.set(
+js\world\locations\botanicalGarden.js:247:  group.position.set(
+js\world\locations\botanicalGarden.js:253:  scene.add(group);
+js\world\locations\botanicalGarden.js:255:  return {
+js\world\locations\botanicalGarden.js:259:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\locations\decorativeGarden.js ===
+js\world\locations\decorativeGarden.js:3:window.createDecorativeGarden = function (scene, options = 
+{}) {
+js\world\locations\decorativeGarden.js:32:    mesh.position.set(x, y + h / 2, z);
+js\world\locations\decorativeGarden.js:37:    return mesh;
+js\world\locations\decorativeGarden.js:47:    mesh.position.set(x, y + height / 2, z);
+js\world\locations\decorativeGarden.js:51:    return mesh;
+js\world\locations\decorativeGarden.js:67:    crown.position.set(x, 3.3, z);
+js\world\locations\decorativeGarden.js:146:    bed.position.set(x, 0.15, z);
+js\world\locations\decorativeGarden.js:163:      flower.position.set(
+js\world\locations\decorativeGarden.js:188:    sculpture.position.set(x, 2.3, z);
+js\world\locations\decorativeGarden.js:282:  group.position.set(
+js\world\locations\decorativeGarden.js:288:  scene.add(group);
+js\world\locations\decorativeGarden.js:290:  return {
+js\world\locations\decorativeGarden.js:294:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\locations\greenAxis.js ===
+js\world\locations\greenAxis.js:2:window.createGreenAxis = function (scene, options = {}) {
+js\world\locations\greenAxis.js:60:    mesh.position.set(x, y, z);
+js\world\locations\greenAxis.js:65:    return mesh;
+js\world\locations\greenAxis.js:122:    mesh.rotation.x = -Math.PI / 2;
+js\world\locations\greenAxis.js:124:    return mesh;
+js\world\locations\greenAxis.js:238:    water.rotation.x = -Math.PI / 2;
+js\world\locations\greenAxis.js:242:    pool.position.set(x, 0, z);
+js\world\locations\greenAxis.js:243:    pool.rotation.y = rotation;
+js\world\locations\greenAxis.js:301:    upperCrown.position.set(0.35 * scale, 3.8 * scale, 0);
+js\world\locations\greenAxis.js:304:    tree.position.set(x, 1.2, z);
+js\world\locations\greenAxis.js:368:      flower.position.set(
+js\world\locations\greenAxis.js:405:      post.position.set(px, 1.5, pz);
+js\world\locations\greenAxis.js:423:      beam.position.set(i * 0.8, 3.15, 0);
+js\world\locations\greenAxis.js:427:    pergola.position.set(x, 1.2, z);
+js\world\locations\greenAxis.js:428:    pergola.rotation.y = rotation;
+js\world\locations\greenAxis.js:441:  group.position.set(
+js\world\locations\greenAxis.js:447:  scene.add(group);
+js\world\locations\greenAxis.js:449:  return {
+js\world\locations\greenAxis.js:453:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\locations\lake.js ===
+js\world\locations\lake.js:2:window.createCampusLake = function (scene, options = {}) {
+js\world\locations\lake.js:28:  function createLakeShape() {
+js\world\locations\lake.js:63:    return shape;
+js\world\locations\lake.js:83:  lake.rotation.x = -Math.PI / 2;
+js\world\locations\lake.js:164:    channel.rotation.x = -Math.PI / 2;
+js\world\locations\lake.js:252:  group.position.set(
+js\world\locations\lake.js:258:  scene.add(group);
+js\world\locations\lake.js:261:  // RETURN CONTROLS
+js\world\locations\lake.js:264:  return {
+js\world\locations\lake.js:268:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\locations\lake_surroundings.js ===
+js\world\locations\lake_surroundings.js:2:window.createLakeSurroundings = function (scene, options = 
+{}) {
+js\world\locations\lake_surroundings.js:49:    mesh.position.set(x, y, z);
+js\world\locations\lake_surroundings.js:54:    return mesh;
+js\world\locations\lake_surroundings.js:114:    path.rotation.x = -Math.PI / 2;
+js\world\locations\lake_surroundings.js:128:    rail.position.set(0, height, side);
+js\world\locations\lake_surroundings.js:142:      post.position.set(x, height / 2, side);
+js\world\locations\lake_surroundings.js:198:      rail.position.set(0, deckHeight + 1.05, side);
+js\world\locations\lake_surroundings.js:211:        post.position.set(px, deckHeight + 0.525, side);
+js\world\locations\lake_surroundings.js:216:    bridge.position.set(x, 0, z);
+js\world\locations\lake_surroundings.js:217:    bridge.rotation.y = angle;
+js\world\locations\lake_surroundings.js:372:    back.position.set(0, 1.3, -0.32);
+js\world\locations\lake_surroundings.js:381:      leg.position.set(px, 0.4, 0);
+js\world\locations\lake_surroundings.js:385:    bench.position.set(x, 1.3, z);
+js\world\locations\lake_surroundings.js:386:    bench.rotation.y = rotation;
+js\world\locations\lake_surroundings.js:422:  group.position.set(
+js\world\locations\lake_surroundings.js:428:  scene.add(group);
+js\world\locations\lake_surroundings.js:430:  return {
+js\world\locations\lake_surroundings.js:434:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\locations\outdoorSports.js ===
+js\world\locations\outdoorSports.js:3:window.createOutdoorSports = function (scene, options = {}) {
+js\world\locations\outdoorSports.js:44:    mesh.position.set(x, y + h / 2, z);
+js\world\locations\outdoorSports.js:49:    return mesh;
+js\world\locations\outdoorSports.js:74:  circle.rotation.x = -Math.PI / 2;
+js\world\locations\outdoorSports.js:85:  track.rotation.x = -Math.PI / 2;
+js\world\locations\outdoorSports.js:218:    trunk.position.set(x, 1.1, z);
+js\world\locations\outdoorSports.js:226:    crown.position.set(x, 3, z);
+js\world\locations\outdoorSports.js:237:  group.position.set(
+js\world\locations\outdoorSports.js:243:  scene.add(group);
+js\world\locations\outdoorSports.js:245:  return {
+js\world\locations\outdoorSports.js:249:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\locations\parking.js ===
+js\world\locations\parking.js:3:window.createCampusParking = function (scene, options = {}) {
+js\world\locations\parking.js:30:    mesh.position.set(x, y + h / 2, z);
+js\world\locations\parking.js:35:    return mesh;
+js\world\locations\parking.js:111:    stand.position.set(x, 0.9, 28);
+js\world\locations\parking.js:112:    stand.rotation.z = Math.PI;
+js\world\locations\parking.js:149:    trunk.position.set(x, 1.25 * scale, z);
+js\world\locations\parking.js:161:    crown.position.set(x, 3.4 * scale, z);
+js\world\locations\parking.js:244:    pole.position.set(x, 3, z);
+js\world\locations\parking.js:262:  group.position.set(
+js\world\locations\parking.js:268:  scene.add(group);
+js\world\locations\parking.js:270:  return {
+js\world\locations\parking.js:274:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\objects\benches.js ===
+js\world\objects\benches.js:3:window.createCampusBenches = function (scene, options = {}) {
+js\world\objects\benches.js:16:    mesh.position.set(x, y + h / 2, z);
+js\world\objects\benches.js:43:  group.position.set(
+js\world\objects\benches.js:49:  scene.add(group);
+js\world\objects\benches.js:51:  return {
+js\world\objects\benches.js:54:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\objects\bins.js ===
+js\world\objects\bins.js:3:window.createCampusBins = function (scene, options = {}) {
+js\world\objects\bins.js:17:    body.position.set(x, 0.55, z);
+js\world\objects\bins.js:25:    lid.position.set(x, 1.16, z);
+js\world\objects\bins.js:40:  group.position.set(options.x ?? 0, options.y ?? 0, options.z ?? 0);
+js\world\objects\bins.js:41:  scene.add(group);
+js\world\objects\bins.js:43:  return {
+js\world\objects\bins.js:46:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\objects\fountains.js ===
+js\world\objects\fountains.js:3:window.createCampusFountains = function (scene, options = {}) {
+js\world\objects\fountains.js:20:    mesh.position.set(x, y + height / 2, z);
+js\world\objects\fountains.js:40:  group.position.set(options.x ?? 0, options.y ?? 0, options.z ?? 
+0);
+js\world\objects\fountains.js:41:  scene.add(group);
+js\world\objects\fountains.js:43:  return {
+js\world\objects\fountains.js:46:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\objects\pergolas.js ===
+js\world\objects\pergolas.js:3:window.createCampusPergolas = function (scene, options = {}) {
+js\world\objects\pergolas.js:13:    mesh.position.set(x, y + h / 2, z);
+js\world\objects\pergolas.js:80:  group.position.set(options.x ?? 0, options.y ?? 0, options.z ?? 0);
+js\world\objects\pergolas.js:81:  scene.add(group);
+js\world\objects\pergolas.js:83:  return {
+js\world\objects\pergolas.js:86:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\objects\sculptures.js ===
+js\world\objects\sculptures.js:3:window.createCampusSculptures = function (scene, options = {}) {
+js\world\objects\sculptures.js:24:    pedestal.position.set(x, 0.6, z);
+js\world\objects\sculptures.js:46:    sculpture.position.set(x, 2.3, z);
+js\world\objects\sculptures.js:59:  group.position.set(options.x ?? 0, options.y ?? 0, options.z ?? 
+0);
+js\world\objects\sculptures.js:60:  scene.add(group);
+js\world\objects\sculptures.js:62:  return {
+js\world\objects\sculptures.js:65:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\objects\signboards.js ===
+js\world\objects\signboards.js:3:window.createCampusSignboards = function (scene, options = {}) {
+js\world\objects\signboards.js:17:    post.position.set(x, 1.4, z);
+js\world\objects\signboards.js:25:    board.position.set(x, 2.6, z);
+js\world\objects\signboards.js:34:    panel.position.set(x, 2.6, z + 0.12);
+js\world\objects\signboards.js:46:  group.position.set(options.x ?? 0, options.y ?? 0, options.z ?? 
+0);
+js\world\objects\signboards.js:47:  scene.add(group);
+js\world\objects\signboards.js:49:  return {
+js\world\objects\signboards.js:52:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\world\objects\waterStations.js ===
+js\world\objects\waterStations.js:2:window.createCampusWaterStations = function (scene, options = 
+{}) {
+js\world\objects\waterStations.js:20:    body.position.set(x, 1.1, z);
+js\world\objects\waterStations.js:28:    top.position.set(x, 2.2, z);
+js\world\objects\waterStations.js:36:    dispenser.position.set(x, 1.6, z + 0.65);
+js\world\objects\waterStations.js:44:    tap.rotation.x = Math.PI / 2;
+js\world\objects\waterStations.js:45:    tap.position.set(x, 1.45, z + 0.8);
+js\world\objects\waterStations.js:56:  group.position.set(options.x ?? 0, options.y ?? 0, options.z 
+?? 0);
+js\world\objects\waterStations.js:57:  scene.add(group);
+js\world\objects\waterStations.js:59:  return {
+js\world\objects\waterStations.js:62:      group.position.set(x, y, z);
+=== C:\Users\SHAIK\Documents\zombie\js\main3d.js ===
+js\main3d.js:3:  const THREE = window.THREE;
+js\main3d.js:10:    window.innerWidth / window.innerHeight,
+js\main3d.js:15:  camera.position.set(115, 100, 135);
+js\main3d.js:20:  renderer.setSize(window.innerWidth, window.innerHeight);
+js\main3d.js:21:  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+js\main3d.js:30:  scene.add(hemisphereLight);
+js\main3d.js:33:  sun.position.set(-100, 80, -60);
+js\main3d.js:34:  scene.add(sun);
+js\main3d.js:37:    window.campusTerrain = window.createCampusTerrain(scene);
+js\main3d.js:45:  window.addEventListener("resize", () => {
+js\main3d.js:46:    camera.aspect = window.innerWidth / window.innerHeight;
+js\main3d.js:48:    renderer.setSize(window.innerWidth, window.innerHeight);
+js\main3d.js:58:  window.campusScene = scene;
+js\main3d.js:59:  window.campusCamera = camera;
+js\main3d.js:60:  window.campusRenderer = renderer;
+=== C:\Users\SHAIK\Documents\zombie\game3d.html ===
+
+

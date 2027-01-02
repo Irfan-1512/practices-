@@ -1,41 +1,50 @@
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+/* ===== Campus colours: campus.js reads these ===== */
+:root {
+  /* Library */
+  --library-roof: #f2f4f3;
+  --library-glass: #8fb0c4;
+  /* Ring building */
+  --ring-base: #d9d3c4;
+  --ring-glass: #93aebb;
+  --ring-trim: #f4f4f0;
+  /* Lake and canals */
+  --lake-water: #3f8fb8;
+  /* Academic blocks */
+  --block-roof: #7d9c3f;
+  --block-wall: #ddd6c6;
+  /* Curved tan buildings */
+  --tan: #c39a68;
+  /* Sports halls and field */
+  --hall-roof: #eef0ee;
+  --field-grass: #5f9a48;
+  --field-track: #b9755a;
+  /* Towers */
+  --tower-wall: #cfd4d6;
+  /* Glass buildings */
+  --glass: #8fa9b8;
+  /* Outside buildings */
+  --outer-roof: #7c8f6a;
+  /* Roads and paths */
+  --road: #50565c;
+  --flyover: #868d92;
+  --path: #c9c2ac;
+  /* Ground and plants */
+  --ground: #516f35;
+  --lawn: #88a83c;
+  --leaf-1: #33592a;
+  --leaf-2: #436c2e;
+  --leaf-3: #557d33;
+  --leaf-4: #2a4d28;
+  --leaf-5: #6f8f38;
 }
 
-html,
-body {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: #9bc9e8;
-}
-
-body {
-  position: relative;
-}
-
-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
+/* ===== Page ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #bdd2dc; font-family: Arial, sans-serif; }
+canvas { display: block; touch-action: none; cursor: grab; }
+canvas:active { cursor: grabbing; }
 #loading {
-  position: absolute;
-  top: 15px;
-  left: 15px;
-  z-index: 10;
-
-  padding: 10px 16px;
-
-  background: rgba(25, 30, 30, 0.85);
-  color: white;
-
-  font-family: Arial, sans-serif;
-  font-size: 14px;
-
-  border-radius: 8px;
+  position: fixed; top: 16px; left: 16px; z-index: 10;
+  padding: 10px 16px; color: #fff; background: rgba(28, 48, 36, 0.9);
+  border-radius: 8px; font-size: 14px;
 }

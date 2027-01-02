@@ -1,1 +1,1226 @@
-<!-- Main project entry page. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zombie Campus - Step 2</title>
+<style>
+  html, body { margin: 0; overflow: hidden; }
+  canvas { display: block; }
+  #tag { position: fixed; top: 12px; left: 12px; padding: 8px 14px; background: #1c3024; color: #fff; border-radius: 8px; font: 14px Arial; }
+</style>
+</head>
+<body>
+<div id="tag" role="status">Step 2: Lake, canals, roads, footpaths</div>
+<script>onerror = (m) => { document.getElementById("tag").textContent = "Error: " + m; };</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+// All points are [x, y] pixels on the 1029x628 reference picture.
+const W = 1029, H = 628;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xbdd2dc);
+const camera = new THREE.PerspectiveCamera(34, W / H, 1, 4000);
+const tilt = 35 * Math.PI / 180;
+camera.position.set(0, Math.sin(tilt) * 700, Math.cos(tilt) * 700);
+camera.lookAt(0, 0, 0);
+camera.updateMatrixWorld();
+
+const ref = camera.clone(), ray = new THREE.Raycaster();
+const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+function P([x, y]) {
+  ray.setFromCamera(new THREE.Vector2(x / W * 2 - 1, 1 - y / H * 2), ref);
+  const v = ray.ray.intersectPlane(floor, new THREE.Vector3());
+  return new THREE.Vector2(v.x, -v.z);
+}
+function add(geo, color, y) {
+  const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide }));
+  mesh.position.y = y;
+  scene.add(mesh);
+}
+// filled area with a smooth outline
+function lake(points, color, y) {
+  const curve = new THREE.SplineCurve([...points, points[0]].map(P)).getPoints(400);
+  add(new THREE.ShapeGeometry(new THREE.Shape(curve)).rotateX(-Math.PI / 2), color, y);
+}
+// smooth strip: used for canals, roads and paths
+function strip(points, width, color, y) {
+  const pts = new THREE.SplineCurve(points.map(P)).getPoints(150);
+  const pos = [], index = [];
+  pts.forEach((p, i) => {
+    const d = pts[Math.min(i + 1, pts.length - 1)].clone().sub(pts[Math.max(i - 1, 0)]).normalize();
+    const nx = -d.y * width / 2, ny = d.x * width / 2;
+    pos.push(p.x + nx, 0, -(p.y + ny), p.x - nx, 0, -(p.y - ny));
+    if (i) { const k = i * 2; index.push(k - 2, k - 1, k, k - 1, k + 1, k); }
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(index);
+  geo.computeVertexNormals();
+  add(geo, color, y);
+}
+
+add(new THREE.PlaneGeometry(4000, 4000).rotateX(-Math.PI / 2), 0x6f8f45, -0.5);
+const WATER = 0x4fa3c7, ROAD = 0x565b60, PATH = 0xd8d2bf, WHITE = 0xffffff;
+
+// ---- step 1: lake ----
+lake([[262,145],[283,141],[300,150],[308,170],[330,183],[362,190],[395,186],[414,176],[422,160],[424,143],[436,137],[450,143],
+[447,165],[440,182],[452,198],[468,210],[480,224],[503,232],[535,238],[560,246],[572,254],[556,262],[530,262],[505,258],
+[482,250],[462,250],[448,243],[432,222],[405,211],[375,219],[345,236],[318,258],[305,280],[285,296],[245,292],[215,297],
+[185,300],[150,310],[120,328],[98,342],[88,333],[105,315],[140,298],[180,287],[215,282],[245,281],[272,276],[292,262],
+[302,243],[325,224],[346,212],[350,204],[325,198],[300,188],[283,172],[268,158]], WATER, 0.3);
+
+// ---- step 2: canals ----
+strip([[550,265],[640,238],[720,205],[800,160],[860,125]], 12, WATER, 0.2);
+strip([[30,275],[100,370],[190,510],[270,628],[300,680]], 11, WATER, 0.2);
+strip([[330,640],[470,560],[640,460],[800,385],[920,315]], 10, WATER, 0.2);
+
+// ---- roads ----
+const main = [[355,670],[560,560],[760,450],[950,350],[1080,285]];
+strip(main, 30, ROAD, 0.6);
+strip(main, 1.2, WHITE, 0.8);
+strip([[600,0],[700,40],[820,95],[940,155],[1060,215]], 10, ROAD, 0.5);
+strip([[10,260],[120,420],[240,600]], 8, ROAD, 0.5);
+strip([[720,470],[790,485],[860,490],[920,520],[1040,600]], 12, ROAD, 0.5);
+strip([[0,215],[110,190],[180,140],[195,90],[150,50],[80,55],[40,100],[0,110]], 11, 0x9aa0a4, 1.4);
+strip([[0,250],[130,200],[240,105],[300,50],[380,0]], 13, 0x9aa0a4, 1.5);
+
+// ---- footpaths ----
+strip([[440,325],[530,405],[630,495]], 9, PATH, 0.9);   // central walk, right side
+strip([[422,340],[505,420],[600,508]], 9, PATH, 0.9);   // central walk, left side
+strip([[418,332],[462,314]], 10, PATH, 0.9);            // library end
+strip([[90,352],[150,322],[215,308],[280,312],[345,345],[400,335],[455,305],[492,295]], 5, PATH, 0.8);
+strip([[250,150],[272,188],[305,208],[315,214],[298,232],[283,256],[240,270],[180,278],[120,295]], 4, PATH, 0.8);
+strip([[462,140],[455,180],[492,220],[580,245]], 4, PATH, 0.8);
+strip([[135,395],[230,370],[330,350],[420,335]], 5, PATH, 0.8);
+strip([[462,314], [472,290], [520,276], [565,272], [595,258]], 5, PATH, 0.8);
+// ---- step 3: trees, landmarks, decorations ----
+// mark water, roads, paths and future buildings so trees stay off them
+const mask = document.createElement("canvas");
+mask.width = 2800; mask.height = 2000;
+const m = mask.getContext("2d");
+m.translate(1400, 1200);
+m.lineWidth = 9; m.lineCap = "round";
+scene.children.slice(1).forEach(({ geometry }) => {
+  const v = geometry.attributes.position, ix = geometry.index;
+  for (let i = 0; i < ix.count; i += 3) {
+    m.beginPath();
+    for (let k = 0; k < 3; k++) {
+      const n = ix.getX(i + k);
+      m[k ? "lineTo" : "moveTo"](v.getX(n), v.getZ(n));
+    }
+    m.closePath(); m.fill(); m.stroke();
+  }
+});
+// building spots for step 4: [x1, y1, x2, y2, width]
+[[330,265,430,280,75], [355,148,375,148,90], [75,270,230,230,50], [690,355,830,300,45],
+ [480,315,650,390,60], [335,370,495,470,60], [135,365,240,420,55], [200,470,350,455,40],
+ [240,360,290,390,40], [295,545,365,535,35], [640,255,800,245,60], [600,275,665,315,30],
+ [470,180,560,175,40], [555,215,675,195,30], [425,100,545,125,45], [430,60,640,45,35],
+ [620,110,940,195,75], [850,260,1000,260,60], [730,550,895,560,40], [890,460,1020,400,75]]
+.forEach(([x1, y1, x2, y2, w]) => {
+  const a = P([x1, y1]), b = P([x2, y2]);
+  m.lineWidth = w;
+  m.beginPath(); m.moveTo(a.x, -a.y); m.lineTo(b.x, -b.y); m.stroke();
+});
+const used = m.getImageData(0, 0, 2800, 2000).data;
+
+const spots = [];
+for (let i = 0; i < 30000 && spots.length < 9000; i++) {
+  const p = P([-350 + Math.random() * 1730, -45 + Math.random() * 850]);
+  const k = (Math.round(1200 - p.y) * 2800 + Math.round(p.x + 1400)) * 4 + 3;
+  if (!used[k]) spots.push(p);
+}
+const dummy = new THREE.Object3D(), tint = new THREE.Color();
+function forest(geo, color, y, leafy) {
+  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color }), spots.length);
+  spots.forEach((p, i) => {
+    const s = 0.6 + (i % 7) * 0.08;
+    dummy.position.set(p.x, y * s, -p.y); dummy.scale.setScalar(s); dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+    if (leafy) mesh.setColorAt(i, tint.setHex([0x33592a, 0x436c2e, 0x557d33, 0x6f8f38][i % 4]));
+  });
+  scene.add(mesh);
+}
+forest(new THREE.CylinderGeometry(0.5, 0.7, 3, 5), 0x6b4a32, 1.5);
+forest(new THREE.IcosahedronGeometry(3.2, 0), 0xffffff, 5, true);
+
+// landmarks and decorations
+function box(px, w, h, d, color, y = h / 2, turn = 0) {
+  const p = P(px), mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color }));
+  mesh.position.set(p.x, y, -p.y); mesh.rotation.y = turn;
+  scene.add(mesh);
+}
+function cyl(px, top, bottom, h, color, y = h / 2) {
+  const p = P(px), mesh = new THREE.Mesh(new THREE.CylinderGeometry(top, bottom, h, 24), new THREE.MeshLambertMaterial({ color }));
+  mesh.position.set(p.x, y, -p.y);
+  scene.add(mesh);
+}
+// fountain
+cyl([590,485], 8, 9, 2, 0xcfcac0); cyl([590,485], 7, 7, 0.5, WATER, 2.2); cyl([590,485], 1, 1.5, 8, 0xcfcac0);
+// sculpture
+box([450,338], 6, 4, 6, 0xcfcac0); cyl([450,338], 0, 2.5, 12, 0xaeb6bd, 10);
+// flags
+[[606,470], [613,475], [620,480]].forEach((p, i) => {
+  cyl(p, 0.3, 0.3, 16, 0xcfcac0);
+  box(p, 4, 2.5, 0.3, i === 1 ? 0xc9463d : 0x3563b0, 14.5);
+});
+// main gate
+box([628,520], 7, 8, 7, 0xb7684a); box([660,497], 7, 8, 7, 0xb7684a);
+// lamps and benches along the central walk
+for (let i = 0; i <= 8; i++) {
+  [[440 + i * 23, 322 + i * 20], [416 + i * 22, 346 + i * 20]].forEach((p) => {
+    cyl(p, 0.3, 0.4, 9, 0x454b50); box(p, 1.6, 1.2, 1.6, 0xffe9a8, 9.4);
+    box([p[0] + 11, p[1] + 10], 5, 1.5, 2, 0x9a6a40, 1.5, -0.7);
+  });
+}
+// lake bridges
+strip([[286,266], [296,304]], 8, 0x9a6a40, 2);
+strip([[414,180], [462,184]], 8, 0x9a6a40, 2);
+// sports field and track
+cyl([932,268], 42, 42, 0.6, 0xb9755a, 0.4); cyl([932,268], 32, 32, 0.6, 0x5f9a48, 0.7);
+// ---- step 4: buildings ----
+const ROOF = 0x7d9c3f, CREAM = 0xddd6c6, TAN = 0xc39a68, GLASS = 0x7fa0b4, PALE = 0xeef0ee;
+function block(geo, color, x, y, z, turn = 0) {
+  const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color }));
+  mesh.position.set(x, y, z); mesh.rotation.y = turn;
+  scene.add(mesh);
+  return mesh;
+}
+// one building wing between two points, with window bands and a roof
+function wing(x1, y1, x2, y2, depth = 16, h = 14, roof = ROOF, wall = CREAM) {
+  const a = P([x1, y1]), b = P([x2, y2]);
+  const len = a.distanceTo(b), turn = Math.atan2(b.y - a.y, b.x - a.x);
+  const x = (a.x + b.x) / 2, z = -(a.y + b.y) / 2;
+  block(new THREE.BoxGeometry(len, h, depth), wall, x, h / 2, z, turn);
+  for (let y = 3; y < h - 1; y += 3.5) block(new THREE.BoxGeometry(len + 0.5, 1.4, depth + 0.5), 0x4f6674, x, y, z, turn);
+  block(new THREE.BoxGeometry(len + 1.5, 1, depth + 1.5), PALE, x, h + 0.5, z, turn);
+  block(new THREE.BoxGeometry(Math.max(len - 4, 2), 0.6, depth - 4), roof, x, h + 1.2, z, turn);
+}
+// library
+const first = scene.children.length;
+[[330,262,365,305,26,30],[362,303,435,275,28,34],[432,278,402,236,24,32],[345,256,395,238,16,26]]
+  .forEach((v) => wing(...v, PALE, GLASS));
+const libraryParts = scene.children.slice(first);
+libraryParts.forEach((o) => { o.position.y = o.position.y * 0.6 + 12; o.scale.y = 0.6; });
+// central courtyard blocks
+[[482,315,540,365],[482,315,530,297],[530,297,612,345],[540,365,612,340],[555,368,590,400],[590,400,655,385],[612,345,655,385],
+ [338,380,385,430],[338,380,405,350],[405,350,428,378],[385,430,455,398],[412,440,445,478],[445,478,497,440],[462,410,497,440]]
+  .forEach((v) => wing(...v, 18, 15));
+// left and front blocks
+[[135,352,195,328],[133,383,195,357],[148,410,222,380],[165,437,228,410]].forEach((v) => wing(...v, 15, 14, 0x858b91));
+[[205,465,265,440],[265,440,297,478],[297,478,352,452]].forEach((v) => wing(...v, 15, 14));
+wing(292,535,305,550,30,62,PALE,GLASS); wing(330,550,365,535,24,8,ROOF,TAN);
+// right courtyard group
+[[640,250,682,272],[682,272,712,258],[690,240,732,222],[732,222,766,238],[684,296,738,275],[756,265,802,248]]
+  .forEach((v) => wing(...v, 14, 14, PALE));
+// north blocks
+[[472,175,492,196],[492,196,560,180],[472,175,525,160],[525,160,560,180],[555,208,575,226],[575,226,612,212],[555,208,590,197],
+ [633,192,655,207],[655,207,675,197],[425,97,440,112],[440,112,495,95],[462,130,485,145],[485,145,542,127],[425,60,445,75],[445,75,478,66]]
+  .forEach((v) => wing(...v, 15, 12));
+[[515,70,540,82],[545,62,570,74],[575,52,600,64]].forEach((v) => wing(...v, 16, 8, PALE, PALE));
+wing(605,40,640,50,20,34);
+// residential towers
+[[620,100],[650,120],[683,90],[683,140],[715,115],[715,160],[733,92],[765,110],[768,140],[800,130],[720,140],[800,200],[830,188],[865,170],[858,220],[905,195],[940,190]]
+  .forEach(([x, y]) => wing(x - 9, y + 4, x + 9, y - 3, 13, 48, PALE, 0xcfd4d6));
+wing(962,218,980,222,16,58,PALE,TAN);
+// buildings across the road
+[[730,540,765,565],[765,565,775,590],[762,530,820,522],[820,522,880,528],[880,528,895,575],[890,440,915,420],[935,410,965,390],[960,440,1000,415],[950,485,990,462],[985,500,1025,485]]
+  .forEach((v) => wing(...v, 17, 14, 0x7c8f6a, GLASS));
+// sports halls
+wing(100,265,165,272,34,18,PALE,PALE); wing(165,236,228,226,38,24,PALE,PALE); wing(715,350,815,305,42,15,PALE,PALE);
+// ring building and curved tan buildings
+function ring(px, rx, ry, holeX, holeY, h, y, color) {
+  const c = P(px), s = new THREE.Shape(), hole = new THREE.Path();
+  s.absellipse(c.x, c.y, rx, ry, 0, Math.PI * 2, false, 0);
+  hole.absellipse(c.x, c.y, holeX, holeY, 0, Math.PI * 2, true, 0);
+  s.holes.push(hole);
+  const geo = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 40 });
+  geo.rotateX(-Math.PI / 2);
+  block(geo, color, 0, y, 0);
+}
+ring([363,147], 30, 30, 17, 17, 20, 0, GLASS);
+for (let y = 5; y <= 20; y += 5) ring([363,147], 31, 31, 16, 16, 1.5, y, PALE);
+
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x556644, 0.75));
+const sun = new THREE.DirectionalLight(0xfff0d8, 0.55);
+sun.position.set(-300, 400, 220);
+scene.add(sun);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+document.body.appendChild(renderer.domElement);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.maxPolarAngle = 1.45;
+function resize() {
+  camera.aspect = innerWidth / innerHeight;
+  camera.fov = 2 * Math.atan(Math.tan(17 * Math.PI / 180) * Math.max(1, (W / H) / camera.aspect)) * 180 / Math.PI;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+}
+addEventListener("resize", resize);
+resize();
+renderer.setAnimationLoop(() => renderer.render(scene, camera));
+// ---- step 5: doors, rooftop items, vehicles, street objects ----
+// every building wing has a thin roof slab, so use those to place doors and rooftop items
+scene.children.filter((o) => o.isMesh && !libraryParts.includes(o) && o.geometry.type === "BoxGeometry" && o.geometry.parameters.height === 0.6)
+.forEach((roof, i) => {
+  const { width, depth } = roof.geometry.parameters;
+  const { x, y, z } = roof.position, t = roof.rotation.y;
+  const along = (n) => [x + Math.cos(t) * n, z - Math.sin(t) * n];
+
+  // front door, on the side facing the starting view
+  const side = (Math.cos(t) >= 0 ? 1 : -1) * ((depth + 4) / 2 + 0.4);
+  const dx = x + Math.sin(t) * side, dz = z + Math.cos(t) * side;
+  block(new THREE.BoxGeometry(5, 5, 0.6), 0x2f3d47, dx, 2.5, dz, t);
+  block(new THREE.BoxGeometry(7, 0.5, 3), PALE, dx, 5.4, dz, t);
+
+  // rooftop: water tank, AC units or solar panels
+  if (y > 30) {
+    block(new THREE.CylinderGeometry(3, 3, 4, 12), 0x8d949a, x, y + 2.3, z);
+  } else if (width > 14) {
+    for (let n = -width / 2 + 7; n <= width / 2 - 7; n += 9) {
+      const [px, pz] = along(n);
+      const solar = i % 3 === 0;
+      block(new THREE.BoxGeometry(solar ? 6 : 3, solar ? 0.4 : 2, solar ? 5 : 3),
+        solar ? 0x24446b : 0xb9bec2, px, y + (solar ? 0.8 : 1.3), pz, t);
+    }
+  }
+});
+
+// lane markings, stranded cars, streetlights and wires on the main road
+for (let i = 0; i < main.length - 1; i++) {
+  const a = P(main[i]), b = P(main[i + 1]);
+  const len = a.distanceTo(b), t = Math.atan2(b.y - a.y, b.x - a.x);
+  const at = (f, off) => [a.x + (b.x - a.x) * f + Math.sin(t) * off,
+                          -(a.y + (b.y - a.y) * f) + Math.cos(t) * off];
+  for (let n = 0; n < len; n += 14) {
+    [-7.5, 7.5].forEach((off) => {
+      const [x, z] = at(n / len, off);
+      block(new THREE.BoxGeometry(6, 0.1, 0.6), 0xffffff, x, 0.95, z, t);
+    });
+  }
+  [[0.2, -8], [0.55, 8], [0.8, -4]].forEach(([f, off], k) => {
+    const [x, z] = at(f, off), turn = t + (k - 1) * 0.35;
+    block(new THREE.BoxGeometry(9, 2.5, 4.5), [0xb8463d, 0x3d6fb3, 0xe7b53e][k], x, 2.2, z, turn);
+    block(new THREE.BoxGeometry(4.5, 1.8, 4), GLASS, x, 4.3, z, turn);
+  });
+  [-17, 17].forEach((off) => {
+    for (let f = 0; f < 1; f += 0.25) {
+      const [x, z] = at(f, off);
+      block(new THREE.CylinderGeometry(0.3, 0.4, 13, 6), 0x454b50, x, 6.5, z);
+      block(new THREE.BoxGeometry(1.6, 1, 1.6), 0xffe9a8, x, 13.4, z, t);
+    }
+    const [x, z] = at(0.5, off);
+    block(new THREE.BoxGeometry(len, 0.12, 0.12), 0x222222, x, 12, z, t);
+  });
+}
+
+// bins along the central walk and picnic tables near the plaza
+[[462,350], [500,384], [538,418], [576,452], [448,372], [500,418], [552,464]]
+  .forEach((p) => box(p, 2.2, 3, 2.2, 0x3f6a4a));
+[[570,495], [582,506], [652,462], [664,452]].forEach((p) => {
+  box(p, 6, 0.6, 3.5, 0x9a6a40, 2.2);
+  box(p, 1, 2, 1, 0x454b50, 1);
+});
+// ---- step 6: library interior ----
+{
+  const c = P([383,268]), a = P([362,303]), b = P([435,275]);
+  const t = Math.atan2(b.y - a.y, b.x - a.x);
+  // x = left/right, z = towards the front door, measured from the hall centre
+  const put = (w, h, d, color, x, y, z) => block(new THREE.BoxGeometry(w, h, d), color,
+    c.x + Math.cos(t) * x + Math.sin(t) * z, y, -c.y - Math.sin(t) * x + Math.cos(t) * z, t);
+
+  put(56, 0.2, 40, 0xb08a62, 0, 0.2, 0);            // floor
+  put(56, 0.6, 40, 0xf4f1e8, 0, 12, 0);             // ceiling
+  put(56, 12, 1.5, CREAM, 0, 6, -20);               // back wall
+  [-28, 28].forEach((x) => put(1.5, 12, 40, CREAM, x, 6, 0));
+  [-16.5, 16.5].forEach((x) => {
+    put(23, 12, 1.5, CREAM, x, 6, 20);              // front wall, both sides of the door
+    put(14, 5, 1.7, GLASS, x, 6.5, 20);             // window
+  });
+  put(10, 4, 1.5, TAN, 0, 10, 20);                  // above the door
+
+  // bookshelves
+  [-20, -10, 10, 20].forEach((x) => {
+    put(8, 8, 2.5, 0x6b4a32, x, 4, -14);
+    [[2, 0xb8463d], [4.5, 0x3d6fb3], [7, 0x3f6a4a]].forEach(([y, color]) => put(7, 1.6, 2.7, color, x, y, -14));
+  });
+  // reading tables and chairs
+  [-15, 15].forEach((x) => [-4, 6].forEach((z) => {
+    put(9, 0.4, 4, 0x9a6a40, x, 2.2, z);
+    put(1, 2, 1, 0x454b50, x, 1, z);
+    [-3.2, 3.2].forEach((off) => put(2, 1.6, 2, 0x2f3d47, x, 0.8, z + off));
+  }));
+  // front desk
+  put(10, 2.6, 3, TAN, 17, 1.3, 14);
+  put(2, 1.4, 0.4, 0x222222, 17, 3.3, 14);
+}
+// ---- step 7: building shapes ----
+{
+  // a roof or solid that runs between two picture points
+  const span = (x1, y1, x2, y2) => {
+    const a = P([x1, y1]), b = P([x2, y2]);
+    return { x: (a.x + b.x) / 2, z: -(a.y + b.y) / 2, len: a.distanceTo(b), t: Math.atan2(b.y - a.y, b.x - a.x) };
+  };
+
+  // arched roofs on the sports arena
+  [[100,265,165,272,34,19.5], [165,236,228,226,38,25.5]].forEach(([x1, y1, x2, y2, d, y]) => {
+    const s = span(x1, y1, x2, y2);
+    const geo = new THREE.CylinderGeometry(d / 2, d / 2, s.len, 24, 1, false, 0, Math.PI);
+    geo.rotateZ(Math.PI / 2);
+    block(geo, 0x858b91, s.x, y, s.z, s.t).scale.y = 0.55;
+  });
+
+  // pitched roofs on the hostel blocks
+  [[135,352,195,328], [133,383,195,357], [148,410,222,380], [165,437,228,410]].forEach((v) => {
+    const s = span(...v);
+    const shape = new THREE.Shape([new THREE.Vector2(-9, 0), new THREE.Vector2(9, 0), new THREE.Vector2(0, 7)]);
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: s.len + 2, bevelEnabled: false });
+    geo.translate(0, 0, -(s.len + 2) / 2);
+    geo.rotateY(Math.PI / 2);
+    block(geo, 0x70767d, s.x, 15.5, s.z, s.t);
+  });
+
+  // ring building columns and roof rim
+  const r = P([363,147]);
+  for (let i = 0; i < 28; i++) {
+    const a = i / 28 * Math.PI * 2;
+    block(new THREE.CylinderGeometry(0.9, 0.9, 21, 8), PALE, r.x + Math.cos(a) * 33, 10.5, -r.y + Math.sin(a) * 33);
+  }
+  ring([363,147], 34, 34, 30, 30, 1.5, 21, PALE);
+
+  // curved teardrop buildings
+  [[[265,378], 0.8], [[632,296], -0.5]].forEach(([px, turn]) => {
+    const p = P(px);
+    const layer = (scale, h, y, color) => {
+      const s = new THREE.Shape(), hole = new THREE.Path();
+      s.moveTo(32, 0);
+      s.bezierCurveTo(5, 22, -26, 22, -26, 0);
+      s.bezierCurveTo(-26, -22, 5, -22, 32, 0);
+      hole.absellipse(-6, 0, 10, 6, 0, Math.PI * 2, true, 0);
+      s.holes.push(hole);
+      const geo = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 30 });
+      geo.rotateX(-Math.PI / 2);
+      block(geo, color, p.x, y, -p.y, turn).scale.set(scale, 1, scale);
+    };
+    layer(1, 13, 0, TAN);
+    layer(1.02, 1.5, 4, GLASS);
+    layer(1.02, 1.5, 8.5, GLASS);
+    layer(1.05, 1, 13, 0xe3c99c);
+  });
+
+  // laboratory chimneys
+  [[580,55], [589,59], [597,63]].forEach((p) => {
+    cyl(p, 1.6, 2, 16, 0xcfcac0, 16);
+    cyl(p, 2.2, 2.2, 1.2, 0x454b50, 24.5);
+  });
+
+  // cafeteria: sloped roof and terrace tables
+  const s = span(330,550,365,535);
+  const lid = block(new THREE.BoxGeometry(s.len + 4, 1, 30), 0x70767d, s.x, 13, s.z);
+  lid.rotation.order = "YXZ";
+  lid.rotation.set(0.18, s.t, 0);
+  [[350,566], [363,560], [376,554]].forEach((p) => {
+    box(p, 5, 0.5, 3, 0x9a6a40, 2.2);
+    box(p, 0.8, 2, 0.8, 0x454b50, 1);
+  });
+
+  // grand library entrance (the doorway stays clear)
+  const c = P([383,268]), a = P([362,303]), b = P([435,275]);
+  const t = Math.atan2(b.y - a.y, b.x - a.x);
+  const at = (x, z) => [c.x + Math.cos(t) * x + Math.sin(t) * z, -c.y - Math.sin(t) * x + Math.cos(t) * z];
+  [-22, -15, -8, 8, 15, 22].forEach((x) => {
+    const [px, pz] = at(x, 25);
+    block(new THREE.CylinderGeometry(1.2, 1.4, 12, 12), 0xf4f1e8, px, 6, pz);
+  });
+  const [bx, bz] = at(0, 23);
+  block(new THREE.BoxGeometry(50, 2, 8), 0xf4f1e8, bx, 13, bz, t);
+}
+// ---- step 8: lake area ----
+{
+  const water = scene.children.find((o) => o.isMesh && o.geometry.type === "ShapeGeometry");
+  const shore = water.geometry.parameters.shapes.getPoints();
+  const inside = (x, y) => shore.reduce((odd, a, i) => {
+    const b = shore[(i + 1) % shore.length];
+    return (a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x ? !odd : odd;
+  }, false);
+  // direction pointing away from the water at each shore point
+  const out = shore.map((p, i) => {
+    const d = shore[(i + 1) % shore.length].clone().sub(shore[(i || shore.length) - 1]).normalize();
+    const n = new THREE.Vector2(-d.y, d.x);
+    return inside(p.x + n.x, p.y + n.y) ? n.negate() : n;
+  });
+  const move = (i, dist) => shore[i].clone().addScaledVector(out[i], dist);
+
+  function band(from, to, color, y) {
+    const pos = [], index = [];
+    shore.forEach((p, i) => {
+      const a = move(i, from), b = move(i, to);
+      pos.push(a.x, 0, -a.y, b.x, 0, -b.y);
+      if (i) { const k = i * 2; index.push(k - 2, k - 1, k, k - 1, k + 1, k); }
+    });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setIndex(index);
+    geo.computeVertexNormals();
+    add(geo, color, y);
+  }
+  band(2.5, 11, 0x8fae48, 0.15);
+  band(0, 2.5, 0xcdbd8f, 0.17);
+
+  const free = (p) => !used[(Math.round(1200 - p.y) * 2800 + Math.round(p.x + 1400)) * 4 + 3];
+  const rockShape = new THREE.DodecahedronGeometry(0.9);
+  shore.forEach((p, i) => {
+    if (i % 7 === 0) {
+      const r = move(i, 0.8);
+      block(rockShape, 0x9a9a92, r.x, 0.3, -r.y, i);
+    }
+    if (i % 13 === 0) { // flower trees, only on empty ground
+      const f = move(i, 9);
+      if (free(f) && !inside(f.x, f.y)) {
+        block(new THREE.CylinderGeometry(0.5, 0.7, 4, 6), 0x6b4a32, f.x, 2, -f.y);
+        block(new THREE.IcosahedronGeometry(3, 0), [0xf2a7bd, 0xf7d6df, 0xf0c94a][i % 3], f.x, 5.5, -f.y);
+      }
+    }
+    if (i % 11 === 0) { // lily pads
+      const l = move(i, -5);
+      if (inside(l.x, l.y)) block(new THREE.CylinderGeometry(1.3, 1.3, 0.2, 8), 0x3f7a3a, l.x, 0.45, -l.y);
+    }
+  });
+
+  // railings on both bridges
+  [[[286,266], [296,304]], [[414,180], [462,184]]].forEach(([from, to]) => {
+    const a = P(from), b = P(to);
+    const len = a.distanceTo(b), t = Math.atan2(b.y - a.y, b.x - a.x);
+    [-4.8, 4.8].forEach((off) => {
+      const at = (f) => [a.x + (b.x - a.x) * f + Math.sin(t) * off,
+                         -(a.y + (b.y - a.y) * f) + Math.cos(t) * off];
+      const [mx, mz] = at(0.5);
+      [2.8, 4.4].forEach((y) => block(new THREE.BoxGeometry(len, 0.4, 0.4), 0x5a4030, mx, y, mz, t));
+      for (let i = 0; i <= 6; i++) {
+        const [x, z] = at(i / 6);
+        block(new THREE.BoxGeometry(0.6, 2.5, 0.6), 0x5a4030, x, 3.2, z, t);
+      }
+    });
+  });
+
+  // wooden decks over the water (you can walk on them)
+  strip([[232,272], [235,289]], 8, 0x9a6a40, 1);
+  strip([[524,228], [524,247]], 8, 0x9a6a40, 1);
+}
+// ---- step 9: gardens and plaza ----
+{
+  // remove trees where the two gardens go
+  const gardens = [[268,232], [420,525]].map(P);
+  const blocked = (x, z) => gardens.some((g) => Math.hypot(x - g.x, z + g.y) < 24);
+  const matrix = new THREE.Matrix4(), pos = new THREE.Vector3(), none = new THREE.Matrix4().makeScale(0, 0, 0);
+  scene.children.filter((o) => o.isInstancedMesh).forEach((mesh) => {
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, matrix);
+      pos.setFromMatrixPosition(matrix);
+      if (blocked(pos.x, pos.z)) mesh.setMatrixAt(i, none);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  });
+  spots.splice(0, spots.length, ...spots.filter((p) => !blocked(p.x, -p.y)));
+
+  const put = (w, h, d, color, x, y, z, turn = 0) => block(new THREE.BoxGeometry(w, h, d), color, x, y, z, turn);
+  const disc = (r, h, color, x, y, z) => block(new THREE.CylinderGeometry(r, r, h, 32), color, x, y, z);
+  const FLOWERS = [0xd96a7e, 0xe7b53e, 0x8d6bc0, 0xf1f1ed], HEDGE = 0x3f6b2a, WOOD = 0x9a6a40;
+
+  gardens.forEach((g, n) => {
+    const x = g.x, z = -g.y;
+    disc(21, 0.4, PATH, x, 0.3, z);
+    // round hedge with four openings
+    for (let i = 0; i < 40; i++) {
+      const a = i / 40 * Math.PI * 2;
+      if (i % 10 > 1) put(3.2, 2.4, 1.4, HEDGE, x + Math.cos(a) * 20, 1.4, z + Math.sin(a) * 20, Math.PI / 2 - a);
+    }
+    // four flower beds
+    [[-9,-9], [9,-9], [-9,9], [9,9]].forEach(([dx, dz], i) => {
+      disc(4.5, 1, HEDGE, x + dx, 0.8, z + dz);
+      disc(3.4, 0.6, FLOWERS[i], x + dx, 1.5, z + dz);
+    });
+    if (n === 0) { // greenhouse
+      const house = put(10, 6, 7, GLASS, x, 3.4, z);
+      house.material.transparent = true;
+      house.material.opacity = 0.6;
+      put(11, 0.6, 8, PALE, x, 6.7, z);
+      [-5, 0, 5].forEach((dx) => put(0.4, 6, 7.4, PALE, x + dx, 3.4, z));
+    } else { // fountain
+      disc(5, 1.6, 0xcfcac0, x, 1.1, z);
+      disc(4.2, 0.3, WATER, x, 2.1, z);
+      disc(0.8, 5, 0xcfcac0, x, 3.5, z);
+      disc(2.2, 0.6, 0xcfcac0, x, 6, z);
+    }
+  });
+
+  // pergolas with a bench, beside the central walk
+  [[535,482], [512,462], [620,445], [598,425]].forEach((px) => {
+    const p = P(px), x = p.x, z = -p.y;
+    [-4, 4].forEach((dx) => [-3, 3].forEach((dz) => put(0.6, 6, 0.6, WOOD, x + dx, 3, z + dz)));
+    for (let dx = -5; dx <= 5; dx += 2) put(0.6, 0.5, 8, WOOD, x + dx, 6.3, z);
+    put(6, 0.4, 1.6, WOOD, x, 1.6, z - 2);
+    put(6, 1.4, 0.4, WOOD, x, 2.5, z - 2.8);
+  });
+
+  // hedges and flower beds on the central lawn
+  const a = P([431,332]), b = P([585,474]);
+  const t = Math.atan2(b.y - a.y, b.x - a.x);
+  for (let i = 0; i < 10; i++) {
+    const f = i / 9;
+    const x = a.x + (b.x - a.x) * f, z = -(a.y + (b.y - a.y) * f);
+    if (i % 2) put(7, 0.9, 3, FLOWERS[(i >> 1) % 4], x, 1.4, z, t);
+    else put(7, 1.8, 2, HEDGE, x, 1.8, z, t);
+  }
+
+  // signboards with direction arms
+  [[596,524], [470,312]].forEach((px) => {
+    const p = P(px);
+    put(0.7, 9, 0.7, 0x454b50, p.x, 4.5, -p.y);
+    [[5, 2], [6.6, -2], [8.2, 2]].forEach(([y, dx]) => put(4, 1.1, 0.4, 0x2f3d47, p.x + dx, y, -p.y));
+  });
+
+  // water stations
+  [[662,480], [560,505]].forEach((px) => {
+    const p = P(px), x = p.x, z = -p.y;
+    put(2.4, 5, 2, 0xb9bec2, x, 2.5, z);
+    put(6, 0.6, 2, 0x8d949a, x, 2.8, z);
+    put(1, 1.4, 0.4, WATER, x, 4, z + 1.1);
+  });
+}
+// ---- step 10: sports and parking ----
+{
+  // everything is laid out beside the left road: u = along the road, v = away from it
+  const a = P([10,260]), b = P([240,600]);
+  const len = a.distanceTo(b), dx = (b.x - a.x) / len, dz = -(b.y - a.y) / len;
+  const cx = (a.x + b.x) / 2 - dz * 60, cz = -(a.y + b.y) / 2 + dx * 60;
+  const t = Math.atan2(-dz, dx);
+  const at = (u, v) => [cx + dx * u - dz * v, cz + dz * u + dx * v];
+  const put = (w, h, d, color, u, y, v) => { const [x, z] = at(u, v); block(new THREE.BoxGeometry(w, h, d), color, x, y, z, t); };
+
+  // clear the trees
+  const blocked = (x, z) => {
+    const u = (x - cx) * dx + (z - cz) * dz, v = (z - cz) * dx - (x - cx) * dz;
+    return u > -105 && u < 115 && v > -58 && v < 48;
+  };
+  const matrix = new THREE.Matrix4(), pos = new THREE.Vector3(), none = new THREE.Matrix4().makeScale(0, 0, 0);
+  scene.children.filter((o) => o.isInstancedMesh).forEach((mesh) => {
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, matrix);
+      pos.setFromMatrixPosition(matrix);
+      if (blocked(pos.x, pos.z)) mesh.setMatrixAt(i, none);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  });
+  spots.splice(0, spots.length, ...spots.filter((p) => !blocked(p.x, -p.y)));
+
+  // take away the old round track
+  scene.children.filter((o) => o.isMesh && o.geometry.type === "CylinderGeometry" &&
+    [0xb9755a, 0x5f9a48].includes(o.material.color.getHex())).forEach((o) => scene.remove(o));
+
+  // running track and football pitch
+  const oval = (rx, rz, color, y) => {
+    const [x, z] = at(-45, 0);
+    block(new THREE.CylinderGeometry(1, 1, 0.2, 64), color, x, y, z, t).scale.set(rx, 1, rz);
+  };
+  oval(50, 28, 0xb9755a, 0.3);
+  [[47.5, 25.5], [44.5, 22.5], [41.5, 19.5]].forEach(([rx, rz], i) => {
+    oval(rx, rz, 0xffffff, 0.35 + i * 0.1);
+    oval(rx - 0.4, rz - 0.4, 0xb9755a, 0.4 + i * 0.1);
+  });
+  oval(38, 17, 0x5f9a48, 0.75);
+  [-13, 13].forEach((v) => put(52, 0.1, 0.5, 0xffffff, -45, 0.95, v));
+  [-71, -45, -19].forEach((u) => put(0.5, 0.1, 26, 0xffffff, u, 0.95, 0));
+  [-72, -18].forEach((u) => {
+    [-4, 4].forEach((v) => put(0.5, 5, 0.5, PALE, u, 3, v));
+    put(0.5, 0.5, 8.5, PALE, u, 5.5, 0);
+  });
+  for (let i = 0; i < 4; i++) put(50, 1.5 * (i + 1), 2.5, i % 2 ? 0x3d6fb3 : PALE, -45, 0.75 * (i + 1), 32 + i * 2.5);
+
+  // two basketball courts
+  [19, 37].forEach((u) => {
+    put(14, 0.2, 24, 0x3f79b5, u, 0.5, 0);
+    put(14, 0.1, 0.4, 0xffffff, u, 0.65, 0);
+    [-11, 11].forEach((v) => {
+      put(0.5, 8, 0.5, 0x454b50, u, 4, v);
+      put(4, 2.5, 0.3, PALE, u, 8, v * 0.95);
+      put(1.2, 0.2, 1.2, 0xd9662b, u, 7.2, v * 0.86);
+    });
+  });
+
+  // parking lot with a driveway to the road
+  put(54, 0.2, 34, ROAD, 80, 0.4, 0);
+  put(10, 0.2, 40, ROAD, 80, 0.4, -36);
+  [-10, 10].forEach((v) => {
+    for (let i = 0; i <= 7; i++) put(0.3, 0.1, 10, 0xffffff, 55.5 + i * 7, 0.55, v);
+    for (let i = 0; i < 7; i++) {
+      if ((i + v) % 5 === 0) continue; // a few empty bays
+      put(4.2, 2, 8, [PALE, 0x3d6fb3, 0x454b50, 0xb8463d][i % 4], 59 + i * 7, 1.9, v);
+      put(3.8, 1.5, 4, GLASS, 59 + i * 7, 3.6, v);
+    }
+  });
+}
+// ---- step 11: fence, main gate, flyover, sky ----
+{
+  const gate = P([623,498]);
+
+  // fence on three sides, with an opening at the gate
+  [
+    [[345,645], [560,532], [760,422], [950,322]],
+    [[22,270], [110,395], [215,555], [270,640]],
+    [[600,20], [700,60], [820,115], [940,170], [985,230], [950,322]]
+  ].forEach((line) => {
+    for (let i = 0; i < line.length - 1; i++) {
+      const a = P(line[i]), b = P(line[i + 1]);
+      const len = a.distanceTo(b), n = Math.ceil(len / 7);
+      const t = Math.atan2(b.y - a.y, b.x - a.x);
+      for (let k = 0; k < n; k++) {
+        const p = a.clone().lerp(b, (k + 0.5) / n);
+        if (p.distanceTo(gate) < 18) continue;
+        block(new THREE.BoxGeometry(1, 4.5, 1), 0x7a655c, p.x, 2.25, -p.y, t);
+        [2, 3.6].forEach((y) => block(new THREE.BoxGeometry(len / n, 0.3, 0.3), 0x2f3338, p.x, y, -p.y, t));
+      }
+    }
+  });
+
+  // replace the two plain gate blocks with guard cabins and barriers
+  scene.children.filter((o) => o.isMesh && o.material.color.getHex() === 0xb7684a)
+    .forEach((o) => scene.remove(o));
+  const a = P([560,532]), b = P([760,422]);
+  const t = Math.atan2(b.y - a.y, b.x - a.x);
+  [-1, 1].forEach((side) => {
+    const at = (d) => [gate.x + Math.cos(t) * d * side, -gate.y - Math.sin(t) * d * side];
+    const [x, z] = at(17);
+    block(new THREE.BoxGeometry(8, 8, 8), 0xb7684a, x, 4, z, t);
+    block(new THREE.BoxGeometry(9.5, 0.8, 9.5), PALE, x, 8.4, z, t);
+    block(new THREE.BoxGeometry(8.2, 2.5, 5), GLASS, x, 5, z, t);
+
+    // barrier arm, raised so you can walk through
+    const [bx, bz] = at(9);
+    block(new THREE.BoxGeometry(1.2, 4, 1.2), 0xe7b53e, bx, 2, bz, t);
+    const arm = block(new THREE.BoxGeometry(9, 0.5, 0.5), 0xd9483b,
+      bx - Math.cos(t) * side * 1.5, 8, bz + Math.sin(t) * side * 1.5);
+    arm.rotation.order = "YXZ";
+    arm.rotation.set(0, t, -side * 1.15);
+  });
+
+  // raise the flyover and put pillars under it
+  scene.children.filter((o) => o.isMesh && o.geometry.type === "BufferGeometry" &&
+    o.material.color.getHex() === 0x9aa0a4).forEach((o) => { o.position.y = 12; });
+  [
+    [[0,215],[110,190],[180,140],[195,90],[150,50],[80,55],[40,100],[0,110]],
+    [[0,250],[130,200],[240,105],[300,50],[380,0]]
+  ].forEach((points) => {
+    new THREE.SplineCurve(points.map(P)).getSpacedPoints(14).forEach((p) => {
+      block(new THREE.CylinderGeometry(1.8, 2.2, 12, 10), 0xc4c7c9, p.x, 6, -p.y);
+    });
+  });
+
+  // sky gradient and distance haze
+  const sky = document.createElement("canvas");
+  sky.width = 2;
+  sky.height = 256;
+  const s = sky.getContext("2d");
+  const fade = s.createLinearGradient(0, 0, 0, 256);
+  fade.addColorStop(0, "#6fa8d6");
+  fade.addColorStop(1, "#d5e4e8");
+  s.fillStyle = fade;
+  s.fillRect(0, 0, 2, 256);
+  scene.background = new THREE.CanvasTexture(sky);
+  scene.fog = new THREE.Fog(0xcbdde2, 900, 2000);
+}
+// ---- step 12: cafeteria, academic block, laboratory, hostel ----
+{
+  function room(x1, y1, x2, y2, depth, oldH, sign, furnish) {
+    const a = P([x1, y1]), b = P([x2, y2]);
+    const len = a.distanceTo(b), t = Math.atan2(b.y - a.y, b.x - a.x);
+    const cx = (a.x + b.x) / 2, cz = -(a.y + b.y) / 2;
+    const face = Math.cos(t) >= 0 ? 1 : -1; // door faces the starting view
+    const at = (x, z) => [cx + Math.cos(t) * x * face + Math.sin(t) * z * face,
+                          cz - Math.sin(t) * x * face + Math.cos(t) * z * face];
+    const put = (w, h, d, color, x, y, z) => {
+      const [px, pz] = at(x, z);
+      block(new THREE.BoxGeometry(w, h, d), color, px, y, pz, t);
+    };
+
+    // open up the ground floor of the old solid block
+    const doorZ = (depth + 4) / 2 + 0.4;
+    scene.children.filter((o) => o.isMesh && o.geometry.type === "BoxGeometry").forEach((o) => {
+      const { width, depth: d } = o.geometry.parameters;
+      const here = ([x, z]) => Math.hypot(o.position.x - x, o.position.z - z) < 0.5;
+      if ((width === 5 || width === 7) && here(at(0, doorZ))) { scene.remove(o); return; }
+      if (!here([cx, cz]) || width < len - 4.1 || width > len + 1.6 || d < depth - 4.1 || d > depth + 1.6) return;
+      if (oldH < 12) { scene.remove(o); return; }
+      const s = 1 - 9 / (oldH + 1.2); // squeeze upper floors, keep the roof height
+      o.position.y = o.position.y * s + 9;
+      o.scale.y = s;
+    });
+
+    const half = len / 2, wallZ = depth / 2;
+    put(len, 0.2, depth, 0xb08a62, 0, 0.2, 0);                  // floor
+    put(len + 1, 0.5, depth + 1, PALE, 0, 9, 0);                // ceiling
+    put(len, 9, 1, CREAM, 0, 4.5, -wallZ);                      // back wall
+    [-half, half].forEach((x) => put(1, 9, depth, CREAM, x, 4.5, 0));
+    [-1, 1].forEach((side) => {                                 // front wall with a doorway
+      const w = half - 4;
+      put(w, 9, 1, CREAM, side * (4 + w / 2), 4.5, wallZ);
+      put(w * 0.6, 3.5, 1.2, GLASS, side * (4 + w / 2), 5, wallZ);
+    });
+    put(8, 2, 1, sign, 0, 8, wallZ + 0.3);                      // coloured sign
+    furnish(put, half - 2, wallZ - 2);
+  }
+
+  // cafeteria (orange sign): counter, tables, seats
+  room(330,550,365,535, 24, 8, 0xe8862e, (put, w, d) => {
+    put(w * 1.2, 3, 2.5, TAN, 0, 1.5, -d);
+    [-w * 0.6, w * 0.6].forEach((x) => [-2, 5].forEach((z) => {
+      put(4, 0.4, 3, 0x9a6a40, x, 2.2, z);
+      put(0.6, 2, 0.6, 0x454b50, x, 1, z);
+      [-2.8, 2.8].forEach((o) => put(1.4, 1.4, 1.4, 0xb8463d, x + o, 0.7, z));
+    }));
+  });
+
+  // academic block (blue sign): board, teacher desk, student benches
+  room(205,465,265,440, 15, 14, 0x2f66b0, (put, w, d) => {
+    put(w, 3.5, 0.3, 0x24503a, 0, 5, -d - 1.2);
+    put(5, 2.5, 2, TAN, 0, 1.25, -d + 1);
+    [-w * 0.65, w * 0.65].forEach((x) => [-1, 3].forEach((z) => {
+      put(6, 0.4, 1.8, 0x9a6a40, x, 2.2, z);
+      put(6, 0.4, 1, 0x454b50, x, 1.2, z + 1.5);
+    }));
+  });
+
+  // laboratory (green sign): benches with flasks, cabinets
+  room(575,52,600,64, 16, 8, 0x3f8a52, (put, w, d) => {
+    [-w * 0.55, w * 0.55].forEach((x) => {
+      put(3, 2.6, d * 1.2, PALE, x, 1.3, 0);
+      [-3, 0, 3].forEach((z, i) => put(0.9, 1.3, 0.9, [0x4fa3c7, 0xd96a7e, 0x8d6bc0][i], x, 3.3, z));
+    });
+    put(w * 0.8, 6, 1.5, 0x8d949a, 0, 3, -d);
+  });
+
+  // hostel (red sign): beds, pillows, cupboards
+  room(165,437,228,410, 15, 14, 0xb8463d, (put, w, d) => {
+    [-w * 0.75, -w * 0.4, w * 0.4, w * 0.75].forEach((x) => {
+      put(3.5, 1.2, 7, 0x3d6fb3, x, 0.8, -d + 3.5);
+      put(3, 0.5, 1.6, PALE, x, 1.6, -d + 1);
+    });
+    [-w, w].forEach((x) => put(1.5, 6, 3, 0x6b4a32, x, 3, d - 2));
+  });
+}
+// ---- overlap check (keep after all building steps) ----
+{
+  // every building part has a white roof slab: use those as footprints
+  const slabs = scene.children.filter((o) => o.isMesh && o.geometry.type === "BoxGeometry" &&
+    [1].includes(o.geometry.parameters.height) && o.material.color.getHex() === PALE &&
+    o.geometry.parameters.width > 6 && o.geometry.parameters.depth > 6);
+
+  // draw water, roads and footpaths onto a hidden map
+  const map = document.createElement("canvas");
+  map.width = 2800; map.height = 2000;
+  const g = map.getContext("2d", { willReadFrequently: true });
+  const kinds = [["water", WATER], ["road", ROAD], ["footpath", PATH]].map(([name, color]) => {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, 2800, 2000);
+    g.translate(1400, 1200);
+    scene.children.filter((o) => o.isMesh && o.position.y < 2 && o.material.color.getHex() === color &&
+      ["BufferGeometry", "ShapeGeometry"].includes(o.geometry.type)).forEach((o) => {
+      const v = o.geometry.attributes.position, ix = o.geometry.index;
+      for (let i = 0; i < ix.count; i += 3) {
+        g.beginPath();
+        for (let k = 0; k < 3; k++) {
+          const n = ix.getX(i + k);
+          g[k ? "lineTo" : "moveTo"](v.getX(n), v.getZ(n));
+        }
+        g.fill();
+      }
+    });
+    return { name, data: g.getImageData(0, 0, 2800, 2000).data };
+  });
+
+  const inside = (o, x, z) => {
+    const dx = x - o.position.x, dz = z - o.position.z, t = o.rotation.y;
+    return Math.abs(dx * Math.cos(t) - dz * Math.sin(t)) < o.geometry.parameters.width / 2 &&
+           Math.abs(dx * Math.sin(t) + dz * Math.cos(t)) < o.geometry.parameters.depth / 2;
+  };
+
+  const problems = [];
+  slabs.forEach((o, i) => {
+    const { width, depth } = o.geometry.parameters, t = o.rotation.y;
+    const count = {};
+    let total = 0;
+    for (let u = -width / 2 + 0.5; u < width / 2; u += 1) {
+      for (let v = -depth / 2 + 0.5; v < depth / 2; v += 1) {
+        const x = o.position.x + Math.cos(t) * u + Math.sin(t) * v;
+        const z = o.position.z - Math.sin(t) * u + Math.cos(t) * v;
+        const index = (Math.round(z + 1200) * 2800 + Math.round(x + 1400)) * 4 + 3;
+        total++;
+        kinds.forEach((k) => { if (k.data[index] > 100) count[k.name] = (count[k.name] || 0) + 1; });
+        if (slabs.some((other, j) => j !== i && inside(other, x, z))) count.building = (count.building || 0) + 1;
+      }
+    }
+    // small touches are normal where wings join, so only report large ones
+    const bad = Object.keys(count).filter((k) => count[k] / total > (k === "building" ? 0.3 : 0.08));
+    if (!bad.length) return;
+    const p = o.position.clone().setY(0).project(ref);
+    problems.push({ o, text: `on ${bad.join(" + ")} at (${Math.round((p.x + 1) * W / 2)}, ${Math.round((1 - p.y) * H / 2)})` });
+  });
+
+  const marks = problems.map(({ o }) => {
+    const { width, depth } = o.geometry.parameters;
+    const mark = block(new THREE.BoxGeometry(width, 0.5, depth), 0xff0000,
+      o.position.x, o.position.y + 3, o.position.z, o.rotation.y);
+    mark.material.transparent = true;
+    mark.material.opacity = 0.7;
+    mark.material.depthTest = false;
+    mark.visible = false;
+    return mark;
+  });
+
+  const panel = document.createElement("pre");
+  panel.style.cssText = "position:fixed;top:12px;right:12px;max-height:80vh;overflow:auto;margin:0;padding:10px;background:#1c3024;color:#fff;font:12px monospace";
+  panel.textContent = `${problems.length} problem(s) found\n` + problems.map((p, i) => `${i + 1}. ${p.text}`).join("\n");
+  panel.hidden = true;
+  document.body.appendChild(panel);
+
+  const button = document.createElement("button");
+  button.textContent = "Check overlaps (O)";
+  button.style.cssText = "position:fixed;top:104px;left:12px;padding:10px 16px;font:14px Arial;cursor:pointer";
+  const toggle = () => {
+    panel.hidden = !panel.hidden;
+    marks.forEach((m) => { m.visible = !panel.hidden; });
+  };
+  button.onclick = () => { toggle(); button.blur(); };
+  addEventListener("keydown", (e) => { if (e.code === "KeyO" && !e.repeat) toggle(); });
+  document.body.appendChild(button);
+}
+// ---- water ripples ----
+{
+  const time = { value: 0 };
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  scene.children.filter((o) => o.isMesh && o.material.color.getHex() === WATER).forEach((o) => {
+    o.material.onBeforeCompile = (shader) => {
+      shader.uniforms.time = time;
+      shader.vertexShader = "varying vec2 vWater;\n" + shader.vertexShader.replace("#include <begin_vertex>",
+        "#include <begin_vertex>\nvWater = (modelMatrix * vec4(transformed, 1.0)).xz;");
+      shader.fragmentShader = "uniform float time;\nvarying vec2 vWater;\n" + shader.fragmentShader.replace("#include <color_fragment>",
+        `#include <color_fragment>
+        float wave = sin(vWater.x * 0.55 + time * 1.4 + sin(vWater.y * 0.2))
+                   + sin(vWater.y * 0.7 - time * 1.1 + sin(vWater.x * 0.25));
+        diffuseColor.rgb *= 1.0 + wave * 0.05;
+        diffuseColor.rgb += vec3(0.22) * smoothstep(1.4, 2.0, wave);`);
+    };
+    o.material.needsUpdate = true;
+    if (!still) o.onBeforeRender = () => { time.value = performance.now() / 1000; };
+  });
+}
+// ---- sidewalks that follow the roads ----
+{
+  function walkway(points, offset, width, y) {
+    const pts = new THREE.SplineCurve(points.map(P)).getSpacedPoints(120);
+    const pos = [], index = [], centre = [];
+    pts.forEach((p, i) => {
+      const d = pts[Math.min(i + 1, 120)].clone().sub(pts[Math.max(i - 1, 0)]).normalize();
+      const n = new THREE.Vector2(-d.y, d.x);
+      const a = p.clone().addScaledVector(n, offset + width / 2);
+      const b = p.clone().addScaledVector(n, offset - width / 2);
+      centre.push(p.clone().addScaledVector(n, offset));
+      pos.push(a.x, 0, -a.y, b.x, 0, -b.y);
+      if (i) { const k = i * 2; index.push(k - 2, k - 1, k, k - 1, k + 1, k); }
+    });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setIndex(index);
+    geo.computeVertexNormals();
+    add(geo, PATH, y);
+    return centre;
+  }
+
+  const clear = [];
+  [
+    [main, 19, 5],
+    [[[600,0],[700,40],[820,95],[940,155],[1060,215]], 7.5, 3],
+    [[[10,260],[120,420],[240,600]], 6.5, 3],
+    [[[720,470],[790,485],[860,490],[920,520],[1040,600]], 8.5, 3]
+  ].forEach(([road, off, w]) => [-off, off].forEach((o) => clear.push(...walkway(road, o, w, 0.55))));
+
+  const links = [[[73,352], [92,352]], [[103,396], [137,395]]]
+    .flatMap((l) => walkway(l, 0, 5, 0.85));
+  clear.push(...links);
+
+  // open the fence where the links cross it
+  scene.children.filter((o) => o.isMesh && [0x7a655c, 0x2f3338].includes(o.material.color.getHex()) &&
+    links.some((p) => Math.hypot(o.position.x - p.x, o.position.z + p.y) < 6))
+    .forEach((o) => scene.remove(o));
+
+  // remove trees standing on the new paths
+  const blocked = (x, z) => clear.some((p) => Math.hypot(x - p.x, z + p.y) < 4);
+  const matrix = new THREE.Matrix4(), v = new THREE.Vector3(), none = new THREE.Matrix4().makeScale(0, 0, 0);
+  scene.children.filter((o) => o.isInstancedMesh).forEach((mesh) => {
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, matrix);
+      v.setFromMatrixPosition(matrix);
+      if (blocked(v.x, v.z)) mesh.setMatrixAt(i, none);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  });
+  spots.splice(0, spots.length, ...spots.filter((p) => !blocked(p.x, -p.y)));
+}
+// ---- entrance fix: flat paths, clear canal, zebra crossing ----
+{
+  // one short entrance path that stops before the road
+  strip([[590,459], [634,499]], 14, PATH, 0.35);
+
+  // bring every footpath and sidewalk down to ground level
+  scene.children.filter((o) => o.isMesh && o.geometry.type === "BufferGeometry" &&
+    o.material.color.getHex() === PATH && o.position.y > 0.5 && o.position.y < 1.1)
+    .forEach((o) => { o.position.y = 0.35; });
+
+  // move the fountain and flags out of the canal
+  const from = P([590,485]), to = P([560,450]);
+  const flags = [[606,470], [613,475], [620,480]].map(P);
+  const near = (o, p, r) => Math.hypot(o.position.x - p.x, o.position.z + p.y) < r;
+  scene.children.filter((o) => o.isMesh && (
+    (o.geometry.type === "CylinderGeometry" && [0xcfcac0, WATER].includes(o.material.color.getHex()) && near(o, from, 3)) ||
+    flags.some((f) => near(o, f, 1))
+  )).forEach((o) => {
+    o.position.x += to.x - from.x;
+    o.position.z -= to.y - from.y;
+  });
+
+  // zebra crossing at the gate
+  const a = P([560,560]), b = P([760,450]), c = P([648,511]);
+  const t = Math.atan2(b.y - a.y, b.x - a.x);
+  for (let n = -12; n <= 12; n += 4) {
+    block(new THREE.BoxGeometry(9, 0.1, 2), 0xffffff,
+      c.x + Math.sin(t) * n, 0.95, -c.y + Math.cos(t) * n, t);
+  }
+}
+// ---- physics: collisions and gravity (keep this block last) ----
+const S = 2, solid = document.createElement("canvas");
+solid.width = 3600; solid.height = 2400;
+const g = solid.getContext("2d", { willReadFrequently: true });
+g.setTransform(S, 0, 0, S, 900 * S, 750 * S);
+scene.updateMatrixWorld(true);
+const water = [], crossing = [], walls = [], v = new THREE.Vector3();
+scene.children.forEach((o) => {
+  if (!o.isMesh || o.isInstancedMesh) return;
+  const hex = o.material.color.getHex();
+  const box3 = new THREE.Box3().setFromObject(o);
+  if (hex === WATER && box3.max.y < 1) water.push(o);
+  else if ([PATH, ROAD, 0x9a6a40].includes(hex) && o.geometry.type === "BufferGeometry") crossing.push(o);
+  else if (box3.max.y > 1.5 && box3.min.y < 3) walls.push(o);
+});
+function stamp(o) {
+  const pos = o.geometry.attributes.position, ix = o.geometry.index;
+  for (let i = 0; i < (ix ? ix.count : pos.count); i += 3) {
+    g.beginPath();
+    for (let k = 0; k < 3; k++) {
+      v.fromBufferAttribute(pos, ix ? ix.getX(i + k) : i + k).applyMatrix4(o.matrixWorld);
+      g[k ? "lineTo" : "moveTo"](v.x, v.z);
+    }
+    g.fill();
+  }
+}
+water.forEach(stamp);
+g.globalCompositeOperation = "destination-out"; // bridges and paths cross water
+crossing.forEach(stamp);
+g.globalCompositeOperation = "source-over";
+walls.forEach(stamp);
+spots.forEach((p) => { g.beginPath(); g.arc(p.x, -p.y, 0.8, 0, 7); g.fill(); }); // tree trunks
+const map = g.getImageData(0, 0, 3600, 2400).data;
+function hit(x, z) {
+  return [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => {
+    const px = Math.round((x + dx + 900) * S), pz = Math.round((z + dz + 750) * S);
+    return px < 0 || pz < 0 || px >= 3600 || pz >= 2400 || map[(pz * 3600 + px) * 4 + 3] > 100;
+  });
+}
+
+const start = P([612, 498]), look = P([450, 335]);
+const player = { x: start.x, z: -start.y, y: 0, vy: 0, turn: Math.atan2(start.x - look.x, look.y - start.y) };
+const keys = {}, home = camera.position.clone(), clock = new THREE.Clock();
+let walking = false;
+const button = document.createElement("button");
+button.style.cssText = "position:fixed;top:56px;left:12px;padding:10px 16px;font:14px Arial;cursor:pointer";
+document.body.appendChild(button);
+function setMode(on) {
+  walking = on;
+  controls.enabled = !on;
+  button.textContent = on ? "Exit walk (F)" : "Walk (F)";
+  document.getElementById("tag").textContent = on ? "W/S move, A/D turn, Space jump" : "Campus map";
+  camera.fov = on ? 70 : 34;
+  if (!on) { camera.position.copy(home); controls.target.set(0, 0, 0); resize(); controls.update(); }
+  camera.updateProjectionMatrix();
+  button.blur();
+}
+button.onclick = () => setMode(!walking);
+addEventListener("keydown", (e) => {
+  keys[e.code] = true;
+  if (e.code === "KeyF" && !e.repeat) setMode(!walking);
+  if (walking && e.code === "Space") e.preventDefault();
+});
+addEventListener("keyup", (e) => { keys[e.code] = false; });
+addEventListener("blur", () => Object.keys(keys).forEach((k) => { keys[k] = false; }));
+setMode(false);
+
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (walking) {
+    player.turn += ((keys.KeyA ? 1 : 0) - (keys.KeyD ? 1 : 0)) * 2 * dt;
+    const step = ((keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0)) * 20 * dt;
+    const nx = player.x - Math.sin(player.turn) * step, nz = player.z - Math.cos(player.turn) * step;
+    if (!hit(nx, player.z)) player.x = nx; // checked separately so you slide along walls
+    if (!hit(player.x, nz)) player.z = nz;
+    if (keys.Space && player.y === 0) player.vy = 12;
+    player.vy -= 30 * dt;
+    player.y = Math.max(0, player.y + player.vy * dt);
+    if (player.y === 0) player.vy = 0;
+    camera.position.set(player.x, player.y + 3 + getSurfaceY(player.x, player.z), player.z);
+    camera.rotation.set(0, player.turn, 0);
+  }
+  renderer.render(scene, camera);
+});
+// ---- step 13: zombies (keep below the physics block) ----
+{
+  const skin = new THREE.MeshLambertMaterial({ color: 0x8fbf7a });
+  const pants = new THREE.MeshLambertMaterial({ color: 0x2f3440 });
+  const shirts = [0x7a3b3b, 0x3b557a, 0x6b6b4a, 0x5a3f6b].map((color) => new THREE.MeshLambertMaterial({ color }));
+  // geometry hangs below its joint, so limbs swing from the top
+  const shape = (w, h, d) => new THREE.BoxGeometry(w, h, d).translate(0, -h / 2, 0);
+  const legShape = shape(0.45, 1.5, 0.5), armShape = shape(0.35, 1.4, 0.35);
+  const bodyShape = shape(1.2, 1.4, 0.7), headShape = shape(0.8, 0.8, 0.8);
+
+  function part(group, geo, material, x, y) {
+    const mesh = new THREE.Mesh(geo, material);
+    mesh.position.set(x, y, 0);
+    group.add(mesh);
+    return mesh;
+  }
+
+  const zombies = [];
+  for (let tries = 0; tries < 3000 && zombies.length < 40; tries++) {
+    const p = P([120 + Math.random() * 720, 130 + Math.random() * 420]);
+    const x = p.x, z = -p.y;
+    if (hit(x, z) || Math.hypot(x - player.x, z - player.z) < 40) continue;
+    const body = new THREE.Group();
+    part(body, bodyShape, shirts[zombies.length % 4], 0, 2.9);
+    part(body, headShape, skin, 0, 3.7);
+    const legs = [-0.35, 0.35].map((side) => part(body, legShape, pants, side, 1.5));
+    const arms = [-0.8, 0.8].map((side) => part(body, armShape, skin, side, 2.8));
+    body.position.set(x, 0, z);
+    scene.add(body);
+    const heading = Math.random() * Math.PI * 2;
+    zombies.push({ body, legs, arms, heading, want: heading, timer: 0,
+                   speed: 3 + Math.random() * 3, phase: Math.random() * 6 });
+  }
+
+  let last = performance.now();
+  function update(now) {
+    requestAnimationFrame(update);
+    const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
+    last = now;
+
+    zombies.forEach((q) => {
+      const pos = q.body.position;
+      const toX = player.x - pos.x, toZ = player.z - pos.z, dist = Math.hypot(toX, toZ);
+      const chasing = walking && dist < 45;
+
+      // where to head: towards you, or wander
+      q.timer -= dt;
+      if (chasing) q.want = Math.atan2(toX, toZ);
+      else if (q.timer <= 0) {
+        q.want = Math.random() * Math.PI * 2;
+        q.timer = 2 + Math.random() * 4;
+      }
+
+      // smooth turning, always the short way round
+      const diff = Math.atan2(Math.sin(q.want - q.heading), Math.cos(q.want - q.heading));
+      q.heading += Math.max(-2.5 * dt, Math.min(2.5 * dt, diff));
+
+      const speed = chasing ? (dist > 3 ? q.speed * 1.5 : 0) : q.speed * 0.6;
+      let mx = Math.sin(q.heading) * speed * dt, mz = Math.cos(q.heading) * speed * dt;
+
+      // personal space: push away from close neighbours
+      zombies.forEach((other) => {
+        if (other === q) return;
+        const dx = pos.x - other.body.position.x, dz = pos.z - other.body.position.z;
+        const gap = Math.hypot(dx, dz);
+        if (gap > 0 && gap < 3) {
+          mx += dx / gap * (3 - gap) * 2 * dt;
+          mz += dz / gap * (3 - gap) * 2 * dt;
+        }
+      });
+
+      // same walls and water as you
+      if (!hit(pos.x + mx, pos.z)) pos.x += mx; else if (!chasing) q.want += Math.PI * 0.6;
+      if (!hit(pos.x, pos.z + mz)) pos.z += mz; else if (!chasing) q.want += Math.PI * 0.6;
+      pos.y = getSurfaceY(pos.x, pos.z);
+      q.body.rotation.y = q.heading;
+
+      // walking animation
+      q.phase += speed * dt * 2;
+      const swing = speed ? Math.sin(q.phase) * 0.6 : 0;
+      q.legs[0].rotation.x = swing;
+      q.legs[1].rotation.x = -swing;
+      q.arms[0].rotation.x = -1.4 + swing * 0.3; // arms held out in front
+      q.arms[1].rotation.x = -1.4 - swing * 0.3;
+    });
+  }
+  requestAnimationFrame(update);
+}
+// ---- ground height and arched bridges ----
+const LIFT = 3;
+const bridges = [[[286,266], [296,304]], [[414,180], [462,184]]].map((l) => l.map(P));
+const decks = [[[232,272], [235,289]], [[524,228], [524,247]]].map((l) => l.map(P));
+
+function along([a, b], x, z) {
+  const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy);
+  return { u: ((x - a.x) * dx + (-z - a.y) * dy) / (length * length),
+           off: Math.abs((x - a.x) * dy - (-z - a.y) * dx) / length };
+}
+const arch = (u) => 0.6 + LIFT * 4 * Math.max(0, u * (1 - u));
+function getSurfaceY(x, z) {
+  for (const line of bridges) {
+    const { u, off } = along(line, x, z);
+    if (u >= 0 && u <= 1 && off < 4.8) return arch(u);
+  }
+  const onDeck = decks.some((line) => {
+    const { u, off } = along(line, x, z);
+    return u >= 0 && u <= 1 && off < 4;
+  });
+  return onDeck ? 1 : 0;
+}
+
+// bend the bridge decks
+scene.children.filter((o) => o.isMesh && o.geometry.type === "BufferGeometry" &&
+  o.material.color.getHex() === 0x9a6a40 && o.position.y === 2).forEach((o) => {
+  const v = o.geometry.attributes.position;
+  const line = bridges.find((l) => along(l, v.getX(0), v.getZ(0)).off < 8);
+  for (let i = 0; i < v.count; i++) v.setY(i, arch(along(line, v.getX(i), v.getZ(i)).u));
+  o.position.y = 0;
+  o.geometry.computeVertexNormals();
+  o.geometry.computeBoundingSphere();
+});
+
+// lift the posts and curve the handrails
+scene.children.filter((o) => o.isMesh && o.material.color.getHex() === 0x5a4030).forEach((o) => {
+  if (o.geometry.parameters.width > 2) { scene.remove(o); return; }
+  const line = bridges.find((l) => along(l, o.position.x, o.position.z).off < 8);
+  o.position.y = arch(along(line, o.position.x, o.position.z).u) + 1.2;
+});
+bridges.forEach(([a, b]) => {
+  const n = new THREE.Vector2(a.y - b.y, b.x - a.x).normalize();
+  [-4.8, 4.8].forEach((off) => [0.8, 2.4].forEach((h) => {
+    const points = [];
+    for (let i = 0; i <= 20; i++) {
+      const p = a.clone().lerp(b, i / 20).addScaledVector(n, off);
+      points.push(new THREE.Vector3(p.x, arch(i / 20) + h, -p.y));
+    }
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 20, 0.25, 6), 0x5a4030, 0);
+  }));
+});
+</script>
+</body>
+</html>
